@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { Fraunces, Newsreader, Outfit } from "next/font/google";
+import { AskShannon } from "@/components/ask-shannon";
 import "./globals.css";
 
 const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
@@ -17,7 +18,16 @@ export const dynamic = "force-dynamic";
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en">
-      <body className={`${outfit.variable} ${fraunces.variable} ${newsreader.variable} antialiased`}>{children}</body>
+      <body className={`${outfit.variable} ${fraunces.variable} ${newsreader.variable} antialiased`}>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-card focus:px-4 focus:py-3"
+        >
+          Skip to content
+        </a>
+        {children}
+        <AskShannon variant="float" />
+      </body>
     </html>
   );
 }

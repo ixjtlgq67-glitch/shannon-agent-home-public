@@ -6,23 +6,18 @@ import { AuthFrame } from "@/components/auth-frame";
 import { signUp } from "@/lib/actions";
 import { isSupabaseConfigured } from "@/lib/config";
 
-export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ sent?: string; error?: string }> }) {
+export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const params = await searchParams;
   const demo = !isSupabaseConfigured();
   return (
     <AuthFrame
       title="Open a register in your name"
-      lede="You can save a page as soon as the register exists. Confirming the email can wait."
+      lede="Shannon sends a confirmation link. Open it, and the library is yours. The judgments you accept stay after you sign out."
       alternate={{ href: "/login", label: "I already have a register" }}
     >
       {params.error ? (
         <p role="alert" className="mb-4 text-sm text-seal">
           {params.error}
-        </p>
-      ) : null}
-      {params.sent ? (
-        <p className="mb-4 rounded-xl bg-paper-2 p-3 text-sm" role="status">
-          If this project still requires a confirmation email, open that link, then sign in. Turning off Confirm email in Supabase skips this step.
         </p>
       ) : null}
       <ActionForm action={signUp} className="grid gap-4">
@@ -42,8 +37,8 @@ export default async function SignUpPage({ searchParams }: { searchParams: Promi
       </ActionForm>
       <p className="mt-4 text-sm text-ink-soft">
         {demo
-          ? "No email is required to start. An optional confirmation note stays in the local inbox."
-          : "With Confirm email off, this opens the library immediately. The confirmation link still works if you leave it on."}{" "}
+          ? "No mail server is configured here. The confirmation note stays in the local inbox."
+          : "Open the confirmation email before this account can sign in. The link brings you back to this site."}{" "}
         <Link className="underline" href="/help">
           How verification works
         </Link>

@@ -12,5 +12,10 @@ These are implementation choices, not additional claims approved in the assignme
 ## 2026-10-26 — Resolve the prototype panel bound conservatively
 The final spec says user-defined roles plus Skeptic, and at most eight proposals from four roles. This implementation counts Skeptic among those four: up to three declared-use roles plus Skeptic, two proposals each. Concept is a separate metadata call. Confirm this interpretation with the team if expanding scope.
 
+## 2026-12-05 — P4b sign-up, guide, and feedback
+The class checklist requires email confirmation, a return visit that still shows accepted judgments, a chatbot that can answer what Shannon is, help, and a feedback plan. This changes the P4a runbook, which told the owner to turn Confirm email off and to enter through anonymous try.
+
+Choice: the landing action is Open a register. `/try` stays as an optional sample that is labeled as not the register. App routes require a session. With Supabase configured, that session is the Supabase user (including an anonymous sample if someone explicitly opens `/try`). With Supabase unset, sign-up writes a local confirmation note and sign-in waits for that link. The register chatbot is unchanged and still answers only from accepted judgments. A separate guide answers platform questions from a fixed grounding text and falls back to canned sentences when `OPENAI_API_KEY` is unset. Feedback is a new table, owner-only insert and select, applied by the schema owner. It is not applied from this session.
+
 ## 2026-10-26 — Bootstrap reviewer routing
 Qi confirmed Guillermo's GitHub username as `br-collab` and asked to add Sneha and Carlos later. CODEOWNERS includes Guillermo on Signal/platform paths, pending his acceptance of the contributor invitation. Surface and Output temporarily route to the repository custodian; their pod usernames and the designated database schema owner are pending confirmation. Main protection permits administrator bypass during this bootstrap period. No unverified teammate account is granted access.

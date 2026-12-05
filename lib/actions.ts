@@ -4,17 +4,17 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { isSupabaseConfigured, joinOrigin, publicOrigin } from "@/lib/config";
-import { cookieOptions, getCurrentUser, pendingCookieName, sessionCookieName } from "@/lib/auth";
-import { answerFromRegister } from "@/lib/shannon/chat";
+import { cookieOptions, getCurrentUser, pendingCookieName, sessionCookieName, signupEmailCookieName } from "@/lib/auth";
+import { isAuthUserId } from "@/lib/feedback";
+import { buildAnswer } from "@/lib/shannon/ask";
 import { captureAndRun } from "@/lib/shannon/pipeline";
 import { OPEN_SESSION_ID } from "@/lib/open";
 import { getMemoryStore } from "@/lib/store/memory";
 import { getStore } from "@/lib/store";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { DeclaredUse } from "@/lib/shannon/types";
-import { randomBytes } from "crypto";
 
-export type FormState = { error: string };
+export type FormState = { error: string; ok?: string };
 
 async function go(path: string): Promise<never> {
   redirect(joinOrigin(publicOrigin(await headers()), path));
@@ -26,24 +26,34 @@ async function verifiedUser() {
   return { error: "", user };
 }
 
+async function rememberSignupEmail(email: string) {
+  const jar = await cookies();
+  jar.set(signupEmailCookieName(), email.trim(), cookieOptions(60 * 60));
+}
+
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
   const displayName = String(formData.get("name") ?? "");
-  let nextPath = "/app";
+  let nextPath = "/check-email";
   try {
     if (isSupabaseConfigured()) {
       const supabase = await createSupabaseServerClient();
       const origin = publicOrigin(await headers());
       const existing = await supabase.auth.getUser();
       if (existing.data.user?.is_anonymous) {
-        const { error } = await supabase.auth.updateUser({
+        const { data, error } = await supabase.auth.updateUser({
           email: email.trim(),
           password,
           data: { display_name: displayName.trim() },
         });
         if (error) return { error: error.message };
-        nextPath = "/app";
+        if (!data.user?.email_confirmed_at) {
+          await rememberSignupEmail(email);
+          nextPath = "/check-email";
+        } else {
+          nextPath = "/app";
+        }
       } else {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
@@ -54,19 +64,88 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
           },
         });
         if (error) return { error: error.message };
-        if (!data.session) nextPath = "/signup?sent=1";
+        if (!data.session) {
+          await rememberSignupEmail(email);
+          nextPath = "/check-email";
+        } else {
+          nextPath = "/app";
+        }
       }
     } else {
       if (displayName.trim().length < 2) return { error: "A named reader has to sign the register. Add your name." };
-      const { sessionId } = await getMemoryStore().signUp({ email, password, displayName });
+      const { userId } = await getMemoryStore().beginSignUp({ email, password, displayName });
       const jar = await cookies();
-      jar.set(sessionCookieName(), sessionId, cookieOptions(60 * 60 * 24 * 14));
-      jar.delete(pendingCookieName());
+      jar.set(pendingCookieName(), userId, cookieOptions(60 * 60));
+      jar.delete(sessionCookieName());
+      await rememberSignupEmail(email);
+      nextPath = "/check-email";
     }
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Could not open a register." };
   }
   return go(nextPath);
+}
+
+export async function resendConfirmation(): Promise<void> {
+  const jar = await cookies();
+  const email = jar.get(signupEmailCookieName())?.value ?? "";
+  if (isSupabaseConfigured() && email) {
+    const supabase = await createSupabaseServerClient();
+    const origin = publicOrigin(await headers());
+    await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${origin}/auth/callback` },
+    });
+  }
+  return go("/check-email?sent=again");
+}
+
+export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
+  const email = String(formData.get("email") ?? "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter the email on the register." };
+  try {
+    if (isSupabaseConfigured()) {
+      const supabase = await createSupabaseServerClient();
+      const origin = publicOrigin(await headers());
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${origin}/auth/callback?next=/reset-password`,
+      });
+      if (error) return { error: error.message };
+    } else {
+      const userId = await getMemoryStore().requestPasswordReset(email);
+      if (userId) {
+        const jar = await cookies();
+        jar.set(pendingCookieName(), userId, cookieOptions(60 * 60));
+      }
+    }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Could not send a reset note." };
+  }
+  return go("/check-email?flow=reset");
+}
+
+export async function updatePassword(_prev: FormState, formData: FormData): Promise<FormState> {
+  const password = String(formData.get("password") ?? "");
+  const token = String(formData.get("token") ?? "");
+  if (password.length < 8) return { error: "Use a password of at least 8 characters." };
+  try {
+    if (token) {
+      await getMemoryStore().completePasswordReset(token, password);
+    } else if (isSupabaseConfigured()) {
+      const supabase = await createSupabaseServerClient();
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) return { error: "That link has expired. Request a new one from the sign-in page." };
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) return { error: error.message };
+      await supabase.auth.signOut();
+    } else {
+      return { error: "That link has expired. Request a new one from the sign-in page." };
+    }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Could not set that password." };
+  }
+  return go(`/login?notice=${encodeURIComponent("Password updated. Sign in with the new one.")}`);
 }
 
 export async function signIn(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -192,55 +271,44 @@ export async function saveDeclaredUse(_prev: FormState, formData: FormData): Pro
 }
 
 export async function askRegister(_prev: FormState, formData: FormData): Promise<FormState> {
-  const gate = await verifiedUser();
-  if (!gate.user) return { error: gate.error };
   const question = String(formData.get("question") ?? "").trim().slice(0, 1000);
-  if (question.length < 3) return { error: "Ask about a judgment you might have kept." };
-  const store = await getStore();
-  const entries = await store.listRegister(gate.user.id);
-  const answer = await answerFromRegister({
-    userId: gate.user.id,
-    question,
-    entries: entries.map((entry) => ({ ...entry, status: "accepted" as const })),
-  });
-  const now = new Date().toISOString();
-  await store.addChat({
-    id: `chat_${randomBytes(6).toString("hex")}`,
-    user_id: gate.user.id,
-    role: "user",
-    text: question,
-    citations: [],
-    gaps: [],
-    created_at: now,
-  });
-  await store.addChat({
-    id: `chat_${randomBytes(6).toString("hex")}`,
-    user_id: gate.user.id,
-    role: "shannon",
-    text: [answer.title, ...answer.statements.map((statement) => statement.text)].filter(Boolean).join("\n\n"),
-    citations: answer.citations,
-    gaps: answer.gaps,
-    created_at: new Date().toISOString(),
-  });
-  await store.insertCosts([
-    {
-      id: `cost_${randomBytes(6).toString("hex")}`,
-      user_id: gate.user.id,
-      run_id: null,
-      agent_id: "chatbot",
-      model_id: answer.model_id,
-      prompt_version: answer.prompt_version,
-      status: answer.input_tokens === null && answer.model_id === "unavailable" ? "error" : "ok",
-      input_tokens: answer.input_tokens,
-      output_tokens: answer.output_tokens,
-      estimated_cost_usd: answer.estimated_cost_usd,
-      price_version: answer.price_version,
-      latency_ms: answer.latency_ms,
-      retry_of: null,
-      created_at: new Date().toISOString(),
-    },
-  ]);
+  if (question.length < 3) return { error: "Ask a full question." };
+  try {
+    await buildAnswer(question);
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Shannon could not answer that." };
+  }
   revalidatePath("/app/chat");
   revalidatePath("/app/ledger");
   return go("/app/chat");
+}
+
+export async function submitFeedback(_prev: FormState, formData: FormData): Promise<FormState> {
+  const gate = await verifiedUser();
+  if (!gate.user) return { error: gate.error };
+  const body = String(formData.get("body") ?? "").replace(/\s+/g, " ").trim().slice(0, 2000);
+  const page = String(formData.get("page") ?? "").slice(0, 200);
+  if (body.length < 4) return { error: "Write a sentence about what to change." };
+  try {
+    if (isSupabaseConfigured() && isAuthUserId(gate.user.id)) {
+      const supabase = await createSupabaseServerClient();
+      const { error } = await supabase.from("feedback").insert({
+        user_id: gate.user.id,
+        body,
+        page,
+      });
+      if (error) {
+        if (/relation|schema cache|does not exist/i.test(error.message)) {
+          return { error: "Feedback is not stored yet. The project owner still needs to apply the feedback migration." };
+        }
+        return { error: error.message };
+      }
+    } else {
+      await getMemoryStore().addFeedback({ userId: gate.user.id, body, page });
+    }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : "Could not save that note." };
+  }
+  revalidatePath("/app", "layout");
+  return { error: "", ok: "Saved. Only you can read this note here." };
 }

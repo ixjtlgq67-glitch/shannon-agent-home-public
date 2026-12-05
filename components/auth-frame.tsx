@@ -13,7 +13,7 @@ export function AuthFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto grid min-h-screen max-w-5xl items-center gap-10 px-4 py-10 md:grid-cols-2">
+    <main id="main" className="mx-auto grid min-h-screen max-w-5xl items-center gap-10 px-4 py-10 md:grid-cols-2">
       <div>
         <Link href="/" className="font-serif text-2xl">
           Shannon
@@ -29,6 +29,6 @@ export function AuthFrame({
           </Link>
         </p>
       </div>
-    </div>
+    </main>
   );
 }

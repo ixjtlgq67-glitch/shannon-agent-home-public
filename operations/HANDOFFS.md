@@ -1,5 +1,16 @@
 # Session handoffs
 
+## 2026-12-05 — P4b live-site gaps
+Task: make the Next.js app meet the class checklist for sign-up with email confirmation, a visible guide chatbot, help, and feedback. State: implemented on `cursor/p4b-signup-chat-feedback-c13f`. Supabase migration is written and not applied. No live model call was made. No production security test was run.
+
+Files: auth and local store, guide and ask, feedback migration, landing, sign-up, check-email, login, forgot and reset password, help, Ask Shannon, app shell, extension sign-in prompt, `docs/feedback-plan.md`, `docs/shannon-p4a-app.md`.
+
+Validation run here: `npm test` 49 passed. `tsc --noEmit` passed. `python3 -m shannon_home check` reported 20 agent definitions. `python3 -m unittest discover -s tests -v` failed one link check only because `node_modules` is present; the failing path is `node_modules/picomatch/README.md`, and markdown links outside `node_modules` resolve. `next build` and `next dev` hit a SIGBUS in this VM before compilation, so the browser path was not exercised here. No live model call. No production security test.
+
+Unresolved: the owner must turn Confirm email on, set Site URL and redirect URLs, add custom SMTP before outside readers can receive mail, set `SUPABASE_URL` and `SUPABASE_ANON_KEY` on Vercel, and apply `supabase/migrations/20261205190000_feedback.sql`. `OPENAI_API_KEY` stays optional.
+
+Next owner: Guillermo Ravelo for the Supabase and Vercel dashboard steps. Schema change is the feedback table only.
+
 ## 2026-10-26 — Public home setup
 Task: build the public home from final P3 v4. State: final PDF and its two embedded diagrams preserved; 20 versioned prompts, structured contracts, SDK entry point, offline validation and tests authored. Model calls and a deployed web application are not part of the verification. See README for setup and remaining integration work.
 

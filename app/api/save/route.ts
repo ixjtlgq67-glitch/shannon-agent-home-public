@@ -1,4 +1,4 @@
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser, type SessionUser } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/config";
 import { isOpenDemo, OPEN_SESSION_ID } from "@/lib/open";
 import { captureAndRun } from "@/lib/shannon/pipeline";
@@ -8,6 +8,13 @@ import { createTokenStore } from "@/lib/store/token-store";
 import type { ProductStore } from "@/lib/store/types";
 
 export const dynamic = "force-dynamic";
+
+function asSessionUser(
+  user: { id: string; email: string; displayName: string; emailVerified: boolean } | null,
+): SessionUser | null {
+  if (!user) return null;
+  return { ...user, anonymous: false };
+}
 
 function codeFor(message: string): string {
   if (/already saved/i.test(message)) return "duplicate";
@@ -29,14 +36,14 @@ export async function POST(request: Request) {
     store = await getStore();
   } else if (bearer && isSupabaseConfigured()) {
     store = createTokenStore(bearer);
-    user = await store.profile("");
+    user = asSessionUser(await store.profile(""));
   } else {
     store = await getStore();
-    if (bearer) user = await store.profile((await store.findUserIdBySaveToken(bearer)) ?? "");
+    if (bearer) user = asSessionUser(await store.profile((await store.findUserIdBySaveToken(bearer)) ?? ""));
   }
   if (!user && isOpenDemo()) {
     store = getMemoryStore();
-    user = await getMemoryStore().userForSession(OPEN_SESSION_ID);
+    user = asSessionUser(await getMemoryStore().userForSession(OPEN_SESSION_ID));
   }
   if (!user) {
     return Response.json({ ok: false, code: "unauthorized" }, { status: 401 });

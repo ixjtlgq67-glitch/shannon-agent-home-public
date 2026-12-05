@@ -36,6 +36,15 @@ type MailRow = {
   subject: string;
   body: string;
   token: string;
+  kind: "confirm" | "reset";
+  created_at: string;
+};
+
+type FeedbackRow = {
+  id: string;
+  user_id: string;
+  body: string;
+  page: string;
   created_at: string;
 };
 
@@ -52,6 +61,7 @@ type Database = {
   costs: CostEvent[];
   concepts: ConceptRecord[];
   chat: ChatTurn[];
+  feedback: FeedbackRow[];
 };
 
 function emptyDb(): Database {
@@ -68,6 +78,7 @@ function emptyDb(): Database {
     costs: [],
     concepts: [],
     chat: [],
+    feedback: [],
   };
 }
 
@@ -119,8 +130,13 @@ export class MemoryStore implements ProductStore {
   private read(): Database {
     if (!existsSync(this.file)) return emptyDb();
     this.loadedMtime = statSync(this.file).mtimeMs;
-    const parsed = JSON.parse(readFileSync(this.file, "utf8")) as Database;
-    return { ...emptyDb(), ...parsed };
+    const parsed = JSON.parse(readFileSync(this.file, "utf8")) as Partial<Database>;
+    return {
+      ...emptyDb(),
+      ...parsed,
+      mailbox: parsed.mailbox ?? [],
+      feedback: parsed.feedback ?? [],
+    };
   }
 
   private flush() {
@@ -231,8 +247,9 @@ export class MemoryStore implements ProductStore {
         user_id: userId,
         to: email,
         subject: "Your Shannon register is open",
-        body: `${displayName}, the register is ready. Confirming this address is optional.`,
+        body: `${displayName}, the register is ready.`,
         token,
+        kind: "confirm",
         created_at: now,
       });
       return { userId, token, sessionId };
@@ -248,6 +265,43 @@ export class MemoryStore implements ProductStore {
     }).then(({ userId, sessionId }) => ({ userId, sessionId }));
   }
 
+  beginSignUp(input: { email: string; password: string; displayName: string }): Promise<{ userId: string }> {
+    const email = input.email.trim().toLowerCase();
+    const displayName = input.displayName.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a real email address.");
+    if (displayName.length < 2) throw new Error("A named reader has to sign the register. Add your name.");
+    if (input.password.length < 8) throw new Error("Use a password of at least 8 characters.");
+    return this.transaction(() => {
+      if (this.db.users.some((user) => user.email === email)) {
+        throw new Error("That email already has a register. Sign in instead.");
+      }
+      const userId = newId("usr");
+      const token = randomBytes(24).toString("hex");
+      const now = new Date().toISOString();
+      this.db.users.push({
+        id: userId,
+        email,
+        display_name: displayName,
+        password_hash: hashPassword(input.password),
+        email_verified_at: null,
+        save_token: randomBytes(24).toString("hex"),
+        created_at: now,
+      });
+      this.seedUses(userId);
+      this.db.mailbox.push({
+        id: newId("mail"),
+        user_id: userId,
+        to: email,
+        subject: "Confirm your Shannon register",
+        body: `${displayName}, open the confirmation link to enter the library. The judgments you accept stay after you sign out.`,
+        token,
+        kind: "confirm",
+        created_at: now,
+      });
+      return { userId };
+    });
+  }
+
   mailboxFor(userId: string): Promise<MailRow[]> {
     return this.transaction(() => this.db.mailbox.filter((mail) => mail.user_id === userId));
   }
@@ -255,7 +309,7 @@ export class MemoryStore implements ProductStore {
   confirm(token: string): Promise<{ sessionId: string; userId: string }> {
     return this.transaction(() => {
       const mail = this.db.mailbox.find((item) => item.token === token);
-      if (!mail) throw new Error("That confirmation link is not valid.");
+      if (!mail || (mail.kind ?? "confirm") !== "confirm") throw new Error("That confirmation link is not valid.");
       const user = this.db.users.find((item) => item.id === mail.user_id);
       if (!user) throw new Error("That confirmation link is not valid.");
       user.email_verified_at = user.email_verified_at ?? new Date().toISOString();
@@ -276,7 +330,9 @@ export class MemoryStore implements ProductStore {
       if (!user || !verifyPassword(password, user.password_hash)) {
         throw new Error("Email or password does not match.");
       }
-      user.email_verified_at = user.email_verified_at ?? new Date().toISOString();
+      if (!user.email_verified_at) {
+        throw new Error("Confirm the email first. In demo mode the note is in the local inbox.");
+      }
       const sessionId = randomBytes(24).toString("hex");
       this.db.sessions.push({
         id: sessionId,
@@ -284,6 +340,40 @@ export class MemoryStore implements ProductStore {
         expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
       });
       return { sessionId, userId: user.id };
+    });
+  }
+
+  requestPasswordReset(email: string): Promise<string | null> {
+    const normalized = email.trim().toLowerCase();
+    return this.transaction(() => {
+      const user = this.db.users.find((item) => item.email === normalized);
+      if (!user) return null;
+      const token = randomBytes(24).toString("hex");
+      this.db.mailbox.push({
+        id: newId("mail"),
+        user_id: user.id,
+        to: user.email,
+        subject: "Reset your Shannon password",
+        body: "Choose a new password from this note. The link works once.",
+        token,
+        kind: "reset",
+        created_at: new Date().toISOString(),
+      });
+      return user.id;
+    });
+  }
+
+  completePasswordReset(token: string, password: string): Promise<{ userId: string }> {
+    if (password.length < 8) throw new Error("Use a password of at least 8 characters.");
+    return this.transaction(() => {
+      const mail = this.db.mailbox.find((item) => item.token === token && item.kind === "reset");
+      if (!mail) throw new Error("That reset link is not valid.");
+      const user = this.db.users.find((item) => item.id === mail.user_id);
+      if (!user) throw new Error("That reset link is not valid.");
+      user.password_hash = hashPassword(password);
+      user.email_verified_at = user.email_verified_at ?? new Date().toISOString();
+      this.db.mailbox = this.db.mailbox.filter((item) => item.id !== mail.id);
+      return { userId: user.id };
     });
   }
 
@@ -637,6 +727,30 @@ export class MemoryStore implements ProductStore {
   addChat(turn: ChatTurn): Promise<void> {
     return this.transaction(() => {
       this.db.chat.push(turn);
+    });
+  }
+
+  listFeedback(userId: string): Promise<Array<{ id: string; body: string; created_at: string }>> {
+    return this.transaction(() =>
+      this.db.feedback
+        .filter((row) => row.user_id === userId)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .slice(0, 8)
+        .map(({ id, body, created_at }) => ({ id, body, created_at })),
+    );
+  }
+
+  addFeedback(input: { userId: string; body: string; page: string }): Promise<void> {
+    const body = input.body.replace(/\s+/g, " ").trim().slice(0, 2000);
+    if (body.length < 4) throw new Error("Write a sentence about what to change.");
+    return this.transaction(() => {
+      this.db.feedback.push({
+        id: newId("fb"),
+        user_id: input.userId,
+        body,
+        page: input.page.slice(0, 200),
+        created_at: new Date().toISOString(),
+      });
     });
   }
 

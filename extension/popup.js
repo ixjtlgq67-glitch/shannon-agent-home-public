@@ -3,7 +3,7 @@ const strings = {
   saving: "Saving this page…",
   saved: "Saved",
   view: "View the review",
-  signedOut: "Sign in on Shannon, or paste your save token below.",
+  signedOut: "Sign in at Shannon, then paste the save token from Settings.",
   failed: "Could not save this page.",
   cannot: "This page cannot be saved.",
   base: "Shannon address",
@@ -15,6 +15,8 @@ const baked = String(globalThis.SHANNON_ORIGIN || "").replace(/\/$/, "");
 const status = document.querySelector("#status");
 const linkRow = document.querySelector("#link-row");
 const review = document.querySelector("#review");
+const signinRow = document.querySelector("#signin-row");
+const signin = document.querySelector("#signin");
 const baseRow = document.querySelector("#base-row");
 const baseInput = document.querySelector("#base");
 const tokenInput = document.querySelector("#token");
@@ -25,12 +27,22 @@ document.querySelector("#token-label").textContent = strings.token;
 document.querySelector("#shortcut").textContent = strings.shortcut;
 review.textContent = strings.view;
 
+function showSignIn(base) {
+  const origin = String(base || "").replace(/\/$/, "");
+  if (!origin || !signin || !signinRow) return;
+  signin.href = origin + "/login";
+  signinRow.hidden = false;
+}
+
 function show(result) {
+  if (signinRow) signinRow.hidden = true;
   if (!result) {
     status.textContent = strings.signedOut;
+    showSignIn(baseInput.value);
     return;
   }
   status.textContent = result.message || (result.ok ? strings.saved : strings.failed);
+  if (result.code === "unauthorized") showSignIn(result.baseUrl || baseInput.value);
   if (result.ok && result.reviewPath && result.baseUrl) {
     review.href = result.baseUrl.replace(/\/$/, "") + result.reviewPath;
     linkRow.hidden = false;

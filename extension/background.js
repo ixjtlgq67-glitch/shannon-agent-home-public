@@ -7,7 +7,7 @@ const text = {
   saved: "Saved",
   duplicate: "Already in your library",
   failed: "Could not save this page",
-  signedOut: "Sign in on Shannon, or add your save token",
+  signedOut: "Sign in at Shannon, then paste the save token from Settings",
   cannot: "This page cannot be saved",
 };
 

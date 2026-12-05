@@ -22,10 +22,9 @@ export default async function SavePage({ searchParams }: { searchParams: Promise
   return (
     <div className="grid gap-10">
       <div>
-        <p className="text-xs uppercase tracking-[0.16em] text-brass">Library</p>
-        <h1 className="mt-2 font-serif text-4xl">Sites you saved</h1>
+        <h1 className="font-serif text-4xl">Sites you saved</h1>
         <p className="mt-3 max-w-2xl text-ink-soft">
-          Shannon keeps the page, then proposes judgments from its words. Nothing enters your register until you accept it.
+          Shannon keeps the page, then a panel proposes judgments that quote its words. Nothing enters your register until you accept it.
         </p>
       </div>
       {error ? (
@@ -34,7 +33,7 @@ export default async function SavePage({ searchParams }: { searchParams: Promise
         </p>
       ) : null}
       <section className="rounded-3xl border border-line bg-card p-5 md:p-6">
-        <SaveForm action={saveSource} />
+        <SaveForm action={saveSource} empty={sources.length === 0 && !q.trim()} />
       </section>
       <section>
         <div className="flex flex-wrap items-end justify-between gap-3">
