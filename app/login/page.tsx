@@ -6,16 +6,21 @@ import { Label } from "@/components/ui/label";
 import { signIn } from "@/lib/actions";
 import { isSupabaseConfigured } from "@/lib/config";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; notice?: string; next?: string }>;
+}) {
   const params = await searchParams;
   const next = params.next?.startsWith("/") && !params.next.startsWith("//") ? params.next : "";
   const demo = !isSupabaseConfigured();
   return (
-    <AuthFrame
-      title="Sign back in"
-      lede="Your accepted judgments stay. The panel does not."
-      alternate={{ href: "/signup", label: "Open a register" }}
-    >
+    <AuthFrame title="Sign back in" lede="Your accepted judgments stay. The panel does not." alternate={{ href: "/signup", label: "Open a register" }}>
+      {params.notice ? (
+        <p className="mb-4 text-sm" role="status">
+          {params.notice}
+        </p>
+      ) : null}
       {params.error ? (
         <p role="alert" className="mb-4 text-sm text-seal">
           {params.error}
@@ -33,9 +38,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
         <SubmitButton pendingLabel="Checking…">Sign in</SubmitButton>
       </ActionForm>
+      <p className="mt-4 text-sm">
+        <Link className="underline" href="/forgot">
+          Forgot the password
+        </Link>
+      </p>
       {demo ? (
         <p className="mt-4 text-sm text-ink-soft">
-          An optional confirmation note stays in the <Link className="underline" href="/inbox">local inbox</Link>. You can use the library without it.
+          Demo mode keeps the confirmation note in the <Link className="underline" href="/inbox">local inbox</Link>. Confirm it before you sign in.
         </p>
       ) : null}
     </AuthFrame>

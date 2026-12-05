@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { FeedbackWidget } from "@/components/feedback-widget";
 import { signOut } from "@/lib/actions";
 import type { SessionUser } from "@/lib/auth";
+import type { FeedbackNote } from "@/lib/feedback";
 
 const LINKS = [
   { href: "/app", label: "Save" },
   { href: "/app/register", label: "Register" },
-  { href: "/app/chat", label: "Ask" },
+  { href: "/app/chat", label: "Ask Shannon" },
   { href: "/app/ledger", label: "Ledger" },
   { href: "/app/uses", label: "Uses" },
   { href: "/help", label: "Help" },
@@ -16,11 +18,15 @@ const LINKS = [
 export function Shell({
   user,
   modeLabel,
+  notice,
+  feedback,
   showSignOut = true,
   children,
 }: {
   user: SessionUser;
   modeLabel: string;
+  notice?: string | null;
+  feedback: FeedbackNote[];
   showSignOut?: boolean;
   children: ReactNode;
 }) {
@@ -35,7 +41,7 @@ export function Shell({
             <span className="text-ink-soft">{user.displayName}</span>
             {showSignOut ? (
               <form action={signOut}>
-                <button className="rounded-full border border-line px-3 py-1.5 hover:bg-paper-2" type="submit">
+                <button className="inline-flex min-h-11 items-center rounded-full border border-line px-4 hover:bg-paper-2" type="submit">
                   Sign out
                 </button>
               </form>
@@ -44,14 +50,25 @@ export function Shell({
         </div>
         <nav className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 pb-3 text-sm">
           {LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className="rounded-full px-3 py-1.5 text-ink-soft hover:bg-paper-2 hover:text-ink">
+            <Link key={link.href} href={link.href} className="inline-flex min-h-11 items-center rounded-full px-3 text-ink-soft hover:bg-paper-2 hover:text-ink">
               {link.label}
             </Link>
           ))}
         </nav>
       </header>
       <p className="border-b border-line bg-paper-2 px-4 py-2 text-center text-xs text-ink-soft">{modeLabel}</p>
-      <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+      {notice ? (
+        <p className="border-b border-line px-4 py-3 text-center text-sm" role="status">
+          {notice}{" "}
+          <Link className="underline" href="/signup">
+            Open a register
+          </Link>
+        </p>
+      ) : null}
+      <main id="main" className="mx-auto max-w-5xl px-4 py-8 pb-24">
+        {children}
+      </main>
+      <FeedbackWidget notes={feedback} />
     </div>
   );
 }

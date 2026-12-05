@@ -61,7 +61,19 @@ html { scroll-behavior: smooth; }
 
   a { color: inherit; }
 
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--seal);
+    outline-offset: 2px;
+  }
+
   ::selection { background: var(--mark); color: var(--ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
 }
 
 .rule { background: linear-gradient(90deg, transparent, var(--line), transparent); height: 1px; }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { BookmarkletLink } from "@/components/bookmarklet-link";
+import { PublicHeader } from "@/components/public-header";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth";
 import { appOrigin } from "@/lib/config";
@@ -18,12 +19,10 @@ export default async function GetTheButtonPage() {
   if (user) token = await (await getStore()).ensureSaveToken(user.id);
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <Link href="/" className="font-serif text-2xl">
-        Shannon
-      </Link>
-      <p className="mt-8 text-xs uppercase tracking-[0.16em] text-brass">Save button</p>
-      <h1 className="mt-2 font-serif text-4xl">Get the save button</h1>
+    <div>
+      <PublicHeader />
+      <main id="main" className="mx-auto max-w-3xl px-4 py-10">
+      <h1 className="font-serif text-4xl">Get the save button</h1>
       <p className="mt-3 max-w-xl text-ink-soft">
         You are on another site, the page is useful, you save it. One click. No pasting the address.
       </p>
@@ -80,6 +79,7 @@ export default async function GetTheButtonPage() {
           {user ? "Continue to your library" : "Open a register"}
         </Link>
       </p>
+      </main>
     </div>
   );
 }

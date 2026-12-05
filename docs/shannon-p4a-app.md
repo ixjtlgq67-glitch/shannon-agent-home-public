@@ -26,7 +26,7 @@ npm run dev
 
 Open http://127.0.0.1:43123
 
-Leave the keys in `.env.local` empty. The app then runs the whole path with canned agent output and a local store in `.data/` (gitignored). Confirmation email is not sent; it appears at http://127.0.0.1:43123/inbox for the browser that just signed up.
+Leave the keys in `.env.local` empty. The app then runs the whole path with canned agent output and a local store in `.data/` (gitignored). Confirmation email is not sent. After sign-up, open http://127.0.0.1:43123/inbox and use the confirmation link before signing in.
 
 ```sh
 npm test
@@ -38,7 +38,7 @@ The dev server and `npm start` listen on port 43123 unless `PORT` is set.
 
 ### Demo path
 
-1. Open the site and choose Start saving. If Supabase anonymous sign-in is on, that creates a private library. If it is off, Shannon says so and keeps the library on this machine.
+1. Open the site and choose Open a register. Confirm the email (the local inbox, when Supabase is unset), sign in, and save a source. Try the sample without an account is a separate demo. It is not the register.
 2. On Save, choose “Load the Harbor Line notes” (a synthetic source) and run the panel.
 3. You should see at most eight pending proposals. One fabricated quotation is dropped and recorded in the audit log, not shown as pending.
 4. Accept one. Reject another if you want; the optional line goes to the audit log.
@@ -79,11 +79,11 @@ Cost estimates use the versioned table in `lib/shannon/pricing.ts` (`openai-publ
 1. Create a project at https://supabase.com/dashboard.
 2. Open the SQL editor and run `supabase/migrations/0001_shannon.sql` once. It is safe to run again. It creates the product tables, row-level security, the `decide_proposal` gate, a signup trigger that seeds Practitioner, Economist, and Historian, the personal save-token function, and a private `frozen-sources` bucket. Do not also run the older migration files. No service-role key is required.
    If the storage policies fail because the migration role cannot write `storage.objects`, create a private bucket named `frozen-sources` in Storage and add two policies for `authenticated`: select and insert where the first folder of the object name equals `auth.uid()`. Paragraphs in Postgres remain the source of truth either way.
-3. Authentication → Sign In / Providers → Email: enable Email. Turn **Confirm email** off so a new reader lands in the library immediately. Leave the confirmation emails wired if you want them later; the app still accepts `/auth/callback`. For Try it now without an email, also enable Anonymous sign-ins.
+3. Authentication → Sign In / Providers → Email: enable Email. Turn **Confirm email** on. The app sends people to a check-your-email screen and exchanges the link at `/auth/callback`. Anonymous sign-ins can stay on if you still want the optional sample at `/try`. The landing page does not start there.
 4. Authentication → URL configuration:
-   - Site URL: `http://127.0.0.1:43123` locally, or your deployed origin.
-   - Redirect URLs: `http://127.0.0.1:43123/auth/callback` and `https://<your-host>/auth/callback`.
-5. For more than Supabase’s built-in mail limit, set custom SMTP under Authentication → Emails. The default mailer is enough for a class demo.
+   - Site URL: `https://shannon-agent-home-public.vercel.app` for the class site, or `http://127.0.0.1:43123` locally.
+   - Redirect URLs: `http://127.0.0.1:43123/auth/callback`, `http://localhost:43123/auth/callback`, `https://shannon-agent-home-public.vercel.app/auth/callback`, and `https://*.vercel.app/auth/callback` if preview deploys should confirm too.
+5. Authentication → Emails: leave the confirm-signup and reset-password templates on `{{ .ConfirmationURL }}`. Supabase’s built-in SMTP only delivers to members of the Supabase organization. Classmates outside that organization need custom SMTP (for example Resend) under Authentication → Emails. Do not treat the default mailer as enough for a public sign-up.
 6. Project Settings → API: copy the project URL, the anon key, and the service role key into `.env.local` or the host’s secret store.
 
 Row-level security limits every product table to `auth.uid()`. Register inserts go through `decide_proposal`, which checks that the quotation is still inside the frozen paragraph. The server reads identity from `supabase.auth.getUser()`, not from a user id sent by the browser.
