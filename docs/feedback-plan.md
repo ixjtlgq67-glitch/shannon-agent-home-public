@@ -33,7 +33,7 @@ No new analytics service. The figures are already in the product database, scope
 - Whether a reader has an accepted judgment after they have signed out and back in.
 - The feedback notes, grouped by theme (confirmation, the panel, the quotation, the chatbot, the save button).
 
-Accept rate is accepted proposals divided by accepted plus rejected. Pending cards are not a rejection. A dropped quotation is not an acceptance. If nobody has accepted anything, cost per accepted judgment stays unavailable. It is not zero.
+Accept rate is accepted proposals divided by accepted plus rejected. Pending cards are not a rejection. A dropped quotation is not an acceptance.
 
 ## What we hope to learn
 

@@ -9,7 +9,6 @@ const LINKS = [
   { href: "/app", label: "Save" },
   { href: "/app/register", label: "Register" },
   { href: "/app/chat", label: "Ask Shannon" },
-  { href: "/app/ledger", label: "Ledger" },
   { href: "/app/uses", label: "Uses" },
   { href: "/help", label: "Help" },
   { href: "/app/settings", label: "Settings" },

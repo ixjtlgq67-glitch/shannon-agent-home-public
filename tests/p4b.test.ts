@@ -165,6 +165,13 @@ describe("public entry", () => {
     expect(page).toContain('href="/help"');
     expect(page).toContain('href="/ask"');
     expect(help).toContain("confirmation");
+    expect(help).not.toMatch(/Cost per accepted|estimated cost/);
+    const shell = readFileSync(new URL("../components/shell.tsx", import.meta.url), "utf8");
+    expect(shell).not.toContain("/app/ledger");
+    expect(page).not.toMatch(/Cost per accepted|model spend/);
+    const ledger = readFileSync(new URL("../app/app/ledger/page.tsx", import.meta.url), "utf8");
+    expect(ledger).toContain('redirect("/app")');
+    expect(ledger).not.toContain("formatUsd");
     expect(help).toContain("6-digit");
     const signup = readFileSync(new URL("../components/signup-form.tsx", import.meta.url), "utf8");
     expect(signup).toContain("Confirm password");

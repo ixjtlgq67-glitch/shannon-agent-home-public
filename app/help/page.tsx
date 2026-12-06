@@ -81,12 +81,6 @@ export default function HelpPage() {
             </p>
           </section>
           <section>
-            <h2 className="font-serif text-2xl text-ink">Cost</h2>
-            <p className="mt-2">
-              Every model call logs model, prompt version, tokens, latency, and an estimated cost from a versioned price table. Missing usage is unknown, not zero. Cost per accepted judgment divides all of that spend, including rejected work and retries, by the number accepted.
-            </p>
-          </section>
-          <section>
             <h2 className="font-serif text-2xl text-ink">Feedback before the presentation</h2>
             <p className="mt-2">
               Before the final presentation the team will ask a few people to use the live site and say what broke. The in-app Feedback button, after you sign in, stores a short note on your account. You can read your own notes. Other readers cannot. The team reads the table from the project database, along with how often proposals are accepted or rejected.

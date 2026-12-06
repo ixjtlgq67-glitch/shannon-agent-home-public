@@ -72,7 +72,7 @@ With `OPENAI_API_KEY` set and Supabase unset, live agents run against the local 
 
 Do not prefix the OpenAI key with `NEXT_PUBLIC_`. Shannon does not use a service-role key. Do not commit `.env.local` or `.data/`.
 
-Cost estimates use the versioned table in `lib/shannon/pricing.ts` (`openai-public-list-2025-04` for known OpenAI models, `synthetic-demo-2026` for canned calls). A model that is not in the table is logged with a null cost.
+Cost estimates stay in the server log. They use the versioned table in `lib/shannon/pricing.ts` (`openai-public-list-2025-04` for known OpenAI models, `synthetic-demo-2026` for canned calls). A model that is not in the table is logged with a null cost. Readers do not see spend, tokens, or a ledger.
 
 ## Supabase
 

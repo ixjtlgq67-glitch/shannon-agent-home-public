@@ -281,7 +281,6 @@ export async function decideProposal(_prev: FormState, formData: FormData): Prom
     return { error: error instanceof Error ? error.message : "Could not record that decision." };
   }
   revalidatePath("/app/register");
-  revalidatePath("/app/ledger");
   revalidatePath(`/app/review/${runId}`);
   return go(`/app/review/${runId}?saved=${status}`);
 }
@@ -317,7 +316,6 @@ export async function askRegister(_prev: FormState, formData: FormData): Promise
     return { error: error instanceof Error ? error.message : "Shannon could not answer that." };
   }
   revalidatePath("/app/chat");
-  revalidatePath("/app/ledger");
   return go("/app/chat");
 }
 

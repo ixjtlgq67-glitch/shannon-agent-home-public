@@ -21,7 +21,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
         <p className="text-xs uppercase tracking-[0.16em] text-brass">Register</p>
         <h1 className="mt-2 font-serif text-4xl">What you accepted</h1>
         <p className="mt-3 max-w-2xl text-ink-soft">
-          Search the judgment or the exact quotation. Rejections are not here. They stay in the audit log on the ledger.
+          Search the judgment or the exact quotation. Rejections are not here. They stay in a private audit log.
         </p>
       </div>
       <form className="grid gap-2" action="/app/register">

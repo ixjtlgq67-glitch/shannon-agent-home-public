@@ -55,9 +55,9 @@ export default function HomePage() {
               </p>
             </div>
             <div>
-              <h2 className="font-serif text-3xl">Cost includes the nos.</h2>
+              <h2 className="font-serif text-3xl">Only what you accept stays.</h2>
               <p className="mt-4 max-w-prose leading-relaxed text-paper">
-                Every model call is logged, including the work you reject. Cost per accepted judgment is all of that spend divided by what you kept. If you have accepted nothing, the figure is not available. It is not zero.
+                A suggestion is a proposal. You accept it, or you set it aside. What you set aside does not appear with the conclusions you kept.
               </p>
             </div>
           </div>
