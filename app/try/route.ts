@@ -6,6 +6,7 @@ import { OPEN_SESSION_ID } from "@/lib/open";
 import { getMemoryStore } from "@/lib/store/memory";
 import { anonymousAuthEnabled } from "@/lib/supabase/availability";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { hasLocalSessionToKeep, isRouterPrefetch } from "@/lib/try-entry";
 
 const FAILED = "shannon_anon_failed";
 
@@ -18,6 +19,10 @@ async function enter(request: Request) {
   if (await anonymousAuthEnabled()) {
     try {
       const supabase = await createSupabaseServerClient();
+      const { data: existing } = await supabase.auth.getUser();
+      if (existing.user) {
+        return away(request, "/app");
+      }
       const { data, error } = await supabase.auth.signInAnonymously();
       if (!error && data.session) {
         jar.delete(FAILED);
@@ -27,6 +32,9 @@ async function enter(request: Request) {
       /* fall through to the local library */
     }
   }
+  if (hasLocalSessionToKeep(jar.get(sessionCookieName())?.value, OPEN_SESSION_ID)) {
+    return away(request, "/app");
+  }
   await getMemoryStore().openLocalSession();
   jar.set(sessionCookieName(), OPEN_SESSION_ID, cookieOptions(60 * 60 * 24 * 365));
   jar.set(FAILED, "1", { ...cookieOptions(60), httpOnly: true });
@@ -34,6 +42,9 @@ async function enter(request: Request) {
 }
 
 export async function GET(request: Request) {
+  if (isRouterPrefetch(request.headers)) {
+    return new NextResponse(null, { status: 204 });
+  }
   return enter(request);
 }
 
