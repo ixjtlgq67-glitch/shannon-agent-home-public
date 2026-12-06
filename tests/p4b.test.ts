@@ -3,7 +3,7 @@ import path from "path";
 import { tmpdir } from "os";
 import { describe, expect, it } from "vitest";
 import { answerGuide, prefersGuide } from "@/lib/shannon/guide";
-import { classifySignUp, friendlyOtpError, passwordsMatch } from "@/lib/signup-account";
+import { classifySignUp, confirmationOtpType, friendlyOtpError, passwordsMatch } from "@/lib/signup-account";
 import { MemoryStore } from "@/lib/store/memory";
 
 function store() {
@@ -119,6 +119,13 @@ describe("sign-up account checks", () => {
     ).toBe("created");
   });
 
+  it("uses the email-change code for a guest and the signup code otherwise", () => {
+    expect(confirmationOtpType({ is_anonymous: true })).toBe("email_change");
+    expect(confirmationOtpType({ new_email: "ada@example.com" })).toBe("email_change");
+    expect(confirmationOtpType({ is_anonymous: false, new_email: "" })).toBe("signup");
+    expect(confirmationOtpType(null)).toBe("signup");
+  });
+
   it("names a wrong code and an expired code", () => {
     expect(friendlyOtpError("Token has expired or is invalid")).toMatch(/expired/i);
     expect(friendlyOtpError("Email link is invalid or has expired")).toMatch(/expired/i);
@@ -181,6 +188,9 @@ describe("public entry", () => {
     const template = readFileSync(new URL("../docs/supabase-email-templates.md", import.meta.url), "utf8");
     expect(template).toContain("{{ .Token }}");
     expect(template).toContain("{{ .ConfirmationURL }}");
+    expect(template).toContain("Change email address");
+    expect(template).toContain("Confirm your Shannon account");
+    expect(template).not.toContain("Shannon register");
     expect(help).toContain("Send feedback");
     expect(help).toContain("What is Shannon?");
   });

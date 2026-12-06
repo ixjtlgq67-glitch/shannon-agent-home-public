@@ -13,7 +13,7 @@ import { getMemoryStore } from "@/lib/store/memory";
 import { getStore } from "@/lib/store";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { DeclaredUse } from "@/lib/shannon/types";
-import { classifySignUp, friendlyOtpError, normalizeSignupCode, passwordsMatch } from "@/lib/signup-account";
+import { classifySignUp, confirmationOtpType, friendlyOtpError, normalizeSignupCode, passwordsMatch } from "@/lib/signup-account";
 
 export type FormState = { error: string; ok?: string; code?: "exists" | "unconfirmed" | "mismatch" };
 
@@ -52,11 +52,14 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
       const origin = publicOrigin(await headers());
       const existing = await supabase.auth.getUser();
       if (existing.data.user?.is_anonymous) {
-        const { data, error } = await supabase.auth.updateUser({
-          email: email.trim(),
-          password,
-          data: { display_name: displayName.trim() },
-        });
+        const { data, error } = await supabase.auth.updateUser(
+          {
+            email: email.trim(),
+            password,
+            data: { display_name: displayName.trim() },
+          },
+          { emailRedirectTo: `${origin}/auth/callback` },
+        );
         if (error) {
           if (/already registered|already exists|already been registered/i.test(error.message)) return { error: "", code: "exists" };
           return { error: error.message };
@@ -104,10 +107,14 @@ export async function verifySignupCode(_prev: FormState, formData: FormData): Pr
   try {
     if (isSupabaseConfigured()) {
       const supabase = await createSupabaseServerClient();
-      const signup = await supabase.auth.verifyOtp({ email, token: code, type: "signup" });
-      if (signup.error) {
+      const { data: { user } } = await supabase.auth.getUser();
+      const type = confirmationOtpType(user);
+      const checked = await supabase.auth.verifyOtp({ email, token: code, type });
+      if (checked.error) {
         const fallback = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
-        if (fallback.error) return { error: friendlyOtpError(signup.error.message) };
+        if (fallback.error) return { error: friendlyOtpError(checked.error.message) };
+      } else if (type === "email_change") {
+        await supabase.auth.refreshSession();
       }
     } else {
       const { sessionId } = await getMemoryStore().confirmCode(email, code);
@@ -128,8 +135,9 @@ export async function resendConfirmation(): Promise<void> {
   if (isSupabaseConfigured()) {
     const supabase = await createSupabaseServerClient();
     const origin = publicOrigin(await headers());
+    const { data: { user } } = await supabase.auth.getUser();
     await supabase.auth.resend({
-      type: "signup",
+      type: confirmationOtpType(user),
       email,
       options: { emailRedirectTo: `${origin}/auth/callback` },
     });
