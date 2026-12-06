@@ -13,13 +13,13 @@ export function PublicHeader() {
           Help
         </Link>
         <Link href="/ask" className={linkClass}>
-          Ask Shannon
+          Ask a question
         </Link>
         <Link href="/login" className={linkClass}>
-          Log in
+          Sign in
         </Link>
         <Link href="/signup" className="inline-flex min-h-11 items-center rounded-full bg-seal px-4 text-sm text-seal-ink">
-          Open a register
+          Create account
         </Link>
       </nav>
     </header>

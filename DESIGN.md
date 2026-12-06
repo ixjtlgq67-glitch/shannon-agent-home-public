@@ -66,7 +66,7 @@ Anything below the fold explains the gate, the quotation check, and the cost. It
 
 The measure is time to the first accepted judgment, not time to a populated database.
 
-After confirmation the reader should be one obvious action from a pending panel. On an empty register, "Load the Harbor Line notes" (or paste a passage) is the primary action, not a small alternate next to an empty form. The panel should come back as words they can accept or reject without learning a taxonomy.
+After confirmation the reader should be one obvious action from a pending suggestion. On an empty save page, "Try a sample" (or paste a passage) is the primary action, not a small alternate next to an empty form. The suggestions should come back as words they can accept or reject without learning a taxonomy.
 
 Do not celebrate account creation. Confirm the email, then get out of the way. The success state is the judgment sitting in the register with its quotation, and a sentence that says so.
 

@@ -22,9 +22,9 @@ export default async function SavePage({ searchParams }: { searchParams: Promise
   return (
     <div className="grid gap-10">
       <div>
-        <h1 className="font-serif text-4xl">Sites you saved</h1>
+        <h1 className="font-serif text-4xl">Save a page</h1>
         <p className="mt-3 max-w-2xl text-ink-soft">
-          Shannon keeps the page, then a panel proposes judgments that quote its words. Nothing enters your register until you accept it.
+          Paste a page or try a sample. Highlight passages if you want. Then get AI suggestions. Nothing is added to My saved conclusions until you accept it.
         </p>
       </div>
       {error ? (
@@ -37,7 +37,7 @@ export default async function SavePage({ searchParams }: { searchParams: Promise
       </section>
       <section>
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="font-serif text-2xl">Library</h2>
+          <h2 className="font-serif text-2xl">Pages you saved</h2>
           <form className="flex min-w-0 flex-1 flex-wrap gap-2 sm:max-w-md" action="/app">
             <Label htmlFor="q" className="sr-only">
               Search saved sites
@@ -52,7 +52,7 @@ export default async function SavePage({ searchParams }: { searchParams: Promise
           <p className="mt-3 text-sm text-ink-soft">
             {q.trim()
               ? `Nothing in your library matches “${q.trim()}”.`
-              : "No sites yet. Paste an address above, or load the Harbor Line notes if you want a fictional example."}
+              : "No pages yet. Paste an address above, or try a sample."}
           </p>
         ) : (
           <ul className="mt-4 grid gap-3">

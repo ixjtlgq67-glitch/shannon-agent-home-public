@@ -34,7 +34,7 @@ export function FeedbackWidget({ notes }: { notes: FeedbackNote[] }) {
               Close
             </button>
           </div>
-          <p className="text-sm text-ink-soft">What should change before the presentation? The note stays on your account.</p>
+          <p className="text-sm text-ink-soft">Tell us what was confusing. Only you can read this note here.</p>
           <form action={action} className="mt-3 grid gap-3">
             <input type="hidden" name="page" value={pathname} />
             <Label htmlFor={fieldId}>Note</Label>
@@ -51,7 +51,7 @@ export function FeedbackWidget({ notes }: { notes: FeedbackNote[] }) {
             ) : null}
             <div>
               <button type="submit" disabled={pending} className="inline-flex min-h-11 items-center rounded-full bg-seal px-4 text-sm text-seal-ink disabled:opacity-60">
-                {pending ? "Saving…" : "Send the note"}
+                {pending ? "Sending…" : "Send feedback"}
               </button>
             </div>
           </form>
@@ -74,7 +74,7 @@ export function FeedbackWidget({ notes }: { notes: FeedbackNote[] }) {
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        Feedback
+        Send feedback
       </button>
     </div>
   );

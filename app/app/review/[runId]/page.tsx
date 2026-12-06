@@ -30,40 +30,47 @@ export default async function ReviewPage({
   const pending = proposals.filter((proposal) => proposal.status === "pending");
   const decided = proposals.filter((proposal) => proposal.status === "accepted" || proposal.status === "rejected");
   const paragraphs = new Map(source.paragraphs.map((paragraph) => [paragraph.id, paragraph.text]));
+  const highlightNote = audit.find((entry) => entry.kind === "budget" && entry.summary.startsWith("You highlighted"));
+  const highlighted = new Set(highlightNote ? [...highlightNote.summary.matchAll(/\bp\d+\b/g)].map((match) => match[0]) : []);
+  const budgetNote = highlightNote?.summary.includes("could not cover") ? highlightNote.summary : "";
 
   return (
     <div className="grid gap-8">
       <div>
-        <p className="text-xs uppercase tracking-[0.16em] text-brass">Review</p>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <h1 className="font-serif text-4xl">{source.title}</h1>
-          <Badge variant={run.status === "complete" ? "moss" : "brass"}>{run.status === "complete" ? "COMPLETE" : "INCOMPLETE"}</Badge>
+          <Badge variant={run.status === "complete" ? "moss" : "brass"}>{run.status === "complete" ? "All reviewers answered" : "Some reviewers did not finish"}</Badge>
         </div>
         <p className="mt-3 max-w-2xl text-sm text-ink-soft">
-          Frozen as {source.source_version}. {source.origin === "url" && source.url ? source.url : "Pasted text."} The panel was{" "}
-          {run.planned_roles.map(roleLabel).join(", ") || "not seated"}.
-          {run.skipped_roles.length ? ` Skipped: ${run.skipped_roles.map(roleLabel).join(", ")}.` : ""}
-          {source.excerpted ? " Shannon kept the opening paragraphs of a longer page." : ""}
-          {run.failed_roles.length ? ` Did not finish: ${run.failed_roles.map((role) => `${roleLabel(role.role_id)} (${role.reason})`).join("; ")}.` : ""}
+          {source.origin === "url" && source.url ? source.url : "Pasted text."} AI reviewers:{" "}
+          {run.planned_roles.map(roleLabel).join(", ") || "none"}.
+          {run.skipped_roles.length ? ` Not asked this time: ${run.skipped_roles.map(roleLabel).join(", ")}.` : ""}
+          {source.excerpted ? " Shannon kept the opening passages of a longer page." : ""}
+          {run.failed_roles.length ? ` Did not finish: ${run.failed_roles.map((role) => roleLabel(role.role_id)).join(", ")}.` : ""}
         </p>
       </div>
 
       {query.saved === "accepted" ? (
         <p className="rounded-2xl border border-line bg-card px-4 py-3 text-sm" role="status">
-          Accepted. It is in your register, with the quotation. <Link className="underline" href="/app/register">Search it</Link>.
+          Accepted. It is in My saved conclusions, with the quotation. <Link className="underline" href="/app/register">Search it</Link>.
         </p>
       ) : null}
       {query.saved === "rejected" ? (
         <p className="rounded-2xl border border-line bg-card px-4 py-3 text-sm" role="status">
-          Rejected. The note is in the audit log, not the register.
+          Rejected. It is not in My saved conclusions.
+        </p>
+      ) : null}
+      {budgetNote ? (
+        <p className="rounded-2xl border border-line bg-card px-4 py-3 text-sm" role="status">
+          {budgetNote}
         </p>
       ) : null}
 
       {pending.length === 0 ? (
         <p className="text-sm text-ink-soft">
           {proposals.length === 0
-            ? "No valid proposal survived. If a role timed out, the run stays incomplete and the successful work is still here when it exists."
-            : "Nothing is still pending on this run."}
+            ? "No suggestion matched the saved page. If a reviewer did not finish, the ones that did are still listed when they exist."
+            : "Nothing is still waiting on this page."}
         </p>
       ) : (
         <ul className="grid gap-5">
@@ -72,17 +79,15 @@ export default async function ReviewPage({
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="brass">Pending</Badge>
                 <Badge>{roleLabel(proposal.role_id)}</Badge>
-                {proposal.exploration ? <Badge variant="seal">Exploration</Badge> : null}
-                <span className="text-xs text-ink-soft">Paragraph {proposal.paragraph_id}</span>
+                {proposal.exploration ? <Badge variant="seal">Extra suggestion</Badge> : null}
+                <span className="text-xs text-ink-soft">Passage {proposal.paragraph_id.replace(/^p/, "")}</span>
+                {highlighted.has(proposal.paragraph_id) ? <span className="text-xs text-ink-soft">You highlighted this</span> : null}
               </div>
               <h2 className="mt-4 font-serif text-2xl leading-snug">{proposal.judgment}</h2>
               <div className="mt-4 rounded-2xl bg-paper px-4 py-3">
                 <QuotedParagraph text={paragraphs.get(proposal.paragraph_id) ?? proposal.quote} quote={proposal.quote} />
               </div>
               <p className="mt-3 text-sm leading-relaxed text-ink-soft">{proposal.reasoning}</p>
-              <p className="mt-3 text-xs text-ink-soft">
-                {proposal.source_id} · {proposal.source_version} · {proposal.model_id} · prompt {proposal.prompt_version}
-              </p>
               <DecisionForm action={decideProposal} proposalId={proposal.proposal_id} />
             </li>
           ))}
@@ -91,15 +96,15 @@ export default async function ReviewPage({
 
       {audit.some((entry) => entry.kind === "quote_dropped") ? (
         <p className="text-sm text-ink-soft">
-          {audit.filter((entry) => entry.kind === "quote_dropped").length} proposal
-          {audit.filter((entry) => entry.kind === "quote_dropped").length === 1 ? "" : "s"} dropped because the quotation or the locator did not match the frozen source. The bad text is not shown.
+          {audit.filter((entry) => entry.kind === "quote_dropped").length} suggestion
+          {audit.filter((entry) => entry.kind === "quote_dropped").length === 1 ? "" : "s"} hidden because the quotation did not match the saved page. The bad text is not shown.
         </p>
       ) : null}
 
       {concepts.length ? (
         <section>
           <h2 className="font-serif text-2xl">Concepts</h2>
-          <p className="mt-1 text-sm text-ink-soft">Labels only. They are not judgments and they are not in the register.</p>
+          <p className="mt-1 text-sm text-ink-soft">Labels only. They are not conclusions and they are not in My saved conclusions.</p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {concepts.map((concept) => (
               <li key={concept.id} className="rounded-full border border-line px-3 py-1 text-sm" title={concept.reason}>

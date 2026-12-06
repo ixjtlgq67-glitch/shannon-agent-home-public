@@ -222,7 +222,7 @@ export class MemoryStore implements ProductStore {
     const email = input.email.trim().toLowerCase();
     const displayName = input.displayName.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a real email address.");
-    if (displayName.length < 2) throw new Error("A named reader has to sign the register. Add your name.");
+    if (displayName.length < 2) throw new Error("Add your name. It is stored with the conclusions you accept.");
     if (input.password.length < 8) throw new Error("Use a password of at least 8 characters.");
     return this.transaction(() => {
       if (this.db.users.some((user) => user.email === email)) {
@@ -252,7 +252,7 @@ export class MemoryStore implements ProductStore {
         user_id: userId,
         to: email,
         subject: "Your Shannon register is open",
-        body: `${displayName}, the register is ready.`,
+        body: `${displayName}, the account is ready.`,
         token,
         kind: "confirm",
         created_at: now,
@@ -278,7 +278,7 @@ export class MemoryStore implements ProductStore {
     const email = input.email.trim().toLowerCase();
     const displayName = input.displayName.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a real email address.");
-    if (displayName.length < 2) throw new Error("A named reader has to sign the register. Add your name.");
+    if (displayName.length < 2) throw new Error("Add your name. It is stored with the conclusions you accept.");
     if (input.password.length < 8) throw new Error("Use a password of at least 8 characters.");
     return this.transaction(() => {
       const existing = this.db.users.find((user) => user.email === email);

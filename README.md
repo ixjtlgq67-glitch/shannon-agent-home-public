@@ -1,7 +1,7 @@
 # Shannon · Shared Agent Home
 
 **Team Shannon · PS5200 Part 3 · Final specification, 26 October 2026**  
-Guillermo Ravelo · Sneha Sudharsan · Carlos del Rosario · Qi Liu
+Carlos del Rosario · Qi Liu · Guillermo Ravelo · Sneha Sudharsan · Tianyao Zhu
 
 Shannon turns saved sources into a register of **human-accepted judgments**. Every proposed judgment carries an exact quotation and paragraph locator. Agents propose; the server checks the evidence; a named human decides what enters the register.
 

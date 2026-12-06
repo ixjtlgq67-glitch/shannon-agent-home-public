@@ -16,12 +16,12 @@ export function DecisionForm({
     <ActionForm action={action} className="grid gap-3 border-t border-line pt-4">
       <input type="hidden" name="proposal_id" value={proposalId} />
       <div className="grid gap-2">
-        <Label htmlFor={`reason-${proposalId}`}>If you reject it, one line is enough</Label>
-        <Input id={`reason-${proposalId}`} name="reason" maxLength={200} placeholder="Optional. Kept in the audit log, not the register." />
+        <Label htmlFor={`reason-${proposalId}`}>Why you reject it, if you do</Label>
+        <Input id={`reason-${proposalId}`} name="reason" maxLength={200} placeholder="Optional. Kept privately. It does not go into My saved conclusions." />
       </div>
       <div className="flex flex-wrap gap-2">
         <SubmitButton name="decision" value="accept" pendingLabel="Saving…">
-          Accept into the register
+          Accept
         </SubmitButton>
         <SubmitButton name="decision" value="reject" variant="outline" pendingLabel="Saving…">
           Reject

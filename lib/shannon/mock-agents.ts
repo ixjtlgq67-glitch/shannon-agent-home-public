@@ -32,9 +32,14 @@ export function mockRoleBatch(args: {
   useId: string | null;
   history: HistoryItem[];
   poison?: boolean;
+  focusParagraphIds?: string[];
 }): ProposalBatch {
-  const first = paragraphAt(args.source, 0);
-  const second = paragraphAt(args.source, 1);
+  const focused = (args.focusParagraphIds ?? [])
+    .map((id) => args.source.paragraphs.find((paragraph) => paragraph.id === id))
+    .filter((paragraph): paragraph is FrozenSource["paragraphs"][number] => Boolean(paragraph))
+    .slice(0, 2);
+  const first = focused[0] ?? paragraphAt(args.source, 0);
+  const second = focused[1] ?? (focused[0] ? focused[0] : paragraphAt(args.source, 1));
   const prior = args.history[0];
   const lens = args.roleId === "skeptic" ? "skeptic" : (args.useId ?? "use");
   const judgments: Record<string, [string, string]> = {
@@ -66,38 +71,22 @@ export function mockRoleBatch(args: {
       ? `Accepted history ${prior.id} is the comparison, and the quotation itself is from this frozen source.`
       : "Historian has no accepted history to compare.",
   };
-  const proposals: Proposal[] = [
-    {
-      proposal_id: id("pr"),
-      user_id: args.source.user_id,
-      source_id: args.source.source_id,
-      source_version: args.source.source_version,
-      quote: verbatimExcerpt(first.text, 0),
-      paragraph_id: first.id,
-      judgment: pair[0],
-      reasoning: reasons[lens] ?? reasons.practitioner,
-      role_id: args.roleId,
-      use_id: args.useId,
-      model_id: DEMO_MODEL_ID,
-      prompt_version: PROMPT_VERSION,
-      exploration: false,
-    },
-    {
-      proposal_id: id("pr"),
-      user_id: args.source.user_id,
-      source_id: args.source.source_id,
-      source_version: args.source.source_version,
-      quote: verbatimExcerpt(second.text, 1),
-      paragraph_id: second.id,
-      judgment: pair[1],
-      reasoning: "A second proposal must be a different judgment, still tied to one paragraph.",
-      role_id: args.roleId,
-      use_id: args.useId,
-      model_id: DEMO_MODEL_ID,
-      prompt_version: PROMPT_VERSION,
-      exploration: false,
-    },
-  ];
+  const targets = focused.length ? focused : [first, second];
+  const proposals: Proposal[] = targets.map((paragraph, index) => ({
+    proposal_id: id("pr"),
+    user_id: args.source.user_id,
+    source_id: args.source.source_id,
+    source_version: args.source.source_version,
+    quote: verbatimExcerpt(paragraph.text, index),
+    paragraph_id: paragraph.id,
+    judgment: pair[index] ?? pair[0],
+    reasoning: index === 0 ? (reasons[lens] ?? reasons.practitioner) : "A second proposal must be a different judgment, still tied to one paragraph.",
+    role_id: args.roleId,
+    use_id: args.useId,
+    model_id: DEMO_MODEL_ID,
+    prompt_version: PROMPT_VERSION,
+    exploration: false,
+  }));
   if (args.poison) {
     proposals.unshift({
       ...proposals[0],

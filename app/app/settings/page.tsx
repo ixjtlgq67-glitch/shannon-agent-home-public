@@ -12,16 +12,15 @@ export default async function SettingsPage() {
   return (
     <div className="grid max-w-xl gap-6">
       <div>
-        <p className="text-xs uppercase tracking-[0.16em] text-brass">Settings</p>
-        <h1 className="mt-2 font-serif text-4xl">Save token</h1>
+        <h1 className="font-serif text-4xl">Extension token</h1>
         <p className="mt-3 text-ink-soft">
-          The browser button uses this token when it cannot see your signed-in session. A copy downloaded from this site already uses {origin}. Paste the token. You do not type the address.
+          The Chrome extension uses this token when it cannot see that you are signed in. A copy downloaded from this site already uses {origin}. Paste the token. You do not type the address.
         </p>
       </div>
       <p className="break-all rounded-2xl border border-line bg-card p-4 font-mono text-sm">{token}</p>
       <p className="text-sm">
         <Link className="underline" href="/get-the-button">
-          Install the save button
+          Chrome extension: save from any page
         </Link>
       </p>
     </div>

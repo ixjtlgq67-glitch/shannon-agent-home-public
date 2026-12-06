@@ -80,7 +80,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
         nextPath = data.session ? "/app" : "/check-email";
       }
     } else {
-      if (displayName.trim().length < 2) return { error: "A named reader has to sign the register. Add your name." };
+      if (displayName.trim().length < 2) return { error: "Add your name. It is stored with the conclusions you accept." };
       const started = await getMemoryStore().beginSignUp({ email, password, displayName });
       if (started.status === "confirmed") return { error: "", code: "exists" };
       await rememberSignupEmail(email);
@@ -99,7 +99,7 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
 export async function verifySignupCode(_prev: FormState, formData: FormData): Promise<FormState> {
   const email = String(formData.get("email") ?? "").trim();
   const code = normalizeSignupCode(String(formData.get("code") ?? ""));
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter the email you used to open the register." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter the email you used to create the account." };
   if (!/^\d{6}$/.test(code)) return { error: "Enter the 6-digit code from the email." };
   try {
     if (isSupabaseConfigured()) {
@@ -141,7 +141,7 @@ export async function resendConfirmation(): Promise<void> {
 
 export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
   const email = String(formData.get("email") ?? "").trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter the email on the register." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter the email on the account." };
   try {
     if (isSupabaseConfigured()) {
       const supabase = await createSupabaseServerClient();
@@ -227,12 +227,18 @@ export async function saveSource(_prev: FormState, formData: FormData): Promise<
   await store.ensureProfile(gate.user);
   let runId = "";
   try {
+    const highlightedParagraphIds = formData
+      .getAll("paragraph")
+      .map((value) => String(value))
+      .filter((id) => /^p\d+$/.test(id));
     const result = await captureAndRun({
       user: gate.user,
       store,
       title: String(formData.get("title") ?? ""),
       url: String(formData.get("url") ?? "").trim() || null,
       text: String(formData.get("text") ?? ""),
+      highlightedParagraphIds,
+      preferSuppliedText: highlightedParagraphIds.length > 0,
     });
     if ("error" in result) return { error: result.error };
     runId = result.runId;

@@ -15,7 +15,7 @@ export default async function LoginPage({
   const next = params.next?.startsWith("/") && !params.next.startsWith("//") ? params.next : "";
   const demo = !isSupabaseConfigured();
   return (
-    <AuthFrame title="Sign back in" lede="Your accepted judgments stay. The panel does not." alternate={{ href: "/signup", label: "Open a register" }}>
+    <AuthFrame title="Sign in" lede="Your saved conclusions stay on this account." alternate={{ href: "/signup", label: "Create account" }}>
       {params.notice ? (
         <p className="mb-4 text-sm" role="status">
           {params.notice}

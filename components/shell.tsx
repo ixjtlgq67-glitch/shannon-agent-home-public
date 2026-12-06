@@ -6,12 +6,12 @@ import type { SessionUser } from "@/lib/auth";
 import type { FeedbackNote } from "@/lib/feedback";
 
 const LINKS = [
-  { href: "/app", label: "Save" },
-  { href: "/app/register", label: "Register" },
-  { href: "/app/chat", label: "Ask Shannon" },
-  { href: "/app/uses", label: "Uses" },
+  { href: "/app", label: "Save a page" },
+  { href: "/app/register", label: "My saved conclusions" },
+  { href: "/app/chat", label: "Ask a question" },
+  { href: "/app/uses", label: "What reviewers look for" },
   { href: "/help", label: "Help" },
-  { href: "/app/settings", label: "Settings" },
+  { href: "/app/settings", label: "Extension token" },
 ];
 
 export function Shell({
@@ -60,7 +60,7 @@ export function Shell({
         <p className="border-b border-line px-4 py-3 text-center text-sm" role="status">
           {notice}{" "}
           <Link className="underline" href="/signup">
-            Open a register
+            Create account
           </Link>
         </p>
       ) : null}
