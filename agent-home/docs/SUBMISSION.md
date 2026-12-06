@@ -19,4 +19,4 @@ Our public shared agent home is https://github.com/ixjtlgq67-glitch/shannon-agen
 
 Best,
 Qi Liu, on behalf of Team Shannon
-Guillermo Ravelo, Sneha Sudharsan, Carlos del Rosario and Qi Liu
+Carlos del Rosario, Qi Liu, Guillermo Ravelo, Sneha Sudharsan and Tianyao Zhu

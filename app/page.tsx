@@ -84,7 +84,7 @@ export default function HomePage() {
 
       <footer className="border-t border-line px-4 py-8 text-sm text-ink-soft">
         <div className="mx-auto flex max-w-5xl flex-wrap justify-between gap-3">
-          <p>Team Shannon · Guillermo Ravelo, Sneha Sudharsan, Carlos del Rosario, Qi Liu</p>
+          <p>Team Shannon · Carlos del Rosario, Qi Liu, Guillermo Ravelo, Sneha Sudharsan, Tianyao Zhu</p>
           <p>
             <Link className="underline" href="/help">
               Help

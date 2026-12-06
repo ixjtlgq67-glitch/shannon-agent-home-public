@@ -2,7 +2,7 @@
 
 Shannon is a register of human-accepted judgments. A signed-in reader saves a URL or pastes a passage. The source is frozen with paragraph locators. A small panel proposes judgments that quote the source exactly. Server code, not a model, checks each quotation. The reader accepts or rejects. Only an acceptance enters the register, and it is still there after sign-out.
 
-This is the Part 4a prototype for Columbia TMGT PS5200, Team Shannon (Guillermo Ravelo, Sneha Sudharsan, Carlos del Rosario, Qi Liu). The final specification is the 26 October 2026 P3 assignment.
+This is the Part 4a prototype for Columbia TMGT PS5200, Team Shannon (Carlos del Rosario, Qi Liu, Guillermo Ravelo, Sneha Sudharsan, Tianyao Zhu). The final specification is the 26 October 2026 P3 assignment.
 
 The GitHub account for this work is [ixjtlgq67-glitch](https://github.com/ixjtlgq67-glitch). The specification lives in [shannon-agent-home-public](https://github.com/ixjtlgq67-glitch/shannon-agent-home-public). This app is meant to live at [ixjtlgq67-glitch/shannon](https://github.com/ixjtlgq67-glitch/shannon).
 
