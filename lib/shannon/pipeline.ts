@@ -2,6 +2,7 @@ import { randomBytes } from "crypto";
 import { ZodError } from "zod";
 import { isLiveModels, itemCallBudget, itemUsdBudget, roleTimeoutMs } from "@/lib/config";
 import type { ProductStore, CostEvent, ProposalRecord } from "@/lib/store/types";
+import { highlightMissSummary } from "./conclusion-heading";
 import { assignHighlights, canAffordCall, deduplicate, dropMismatches, markExploration, panelStatus, planReview, prepareAgentContext } from "./core";
 import {
   coerceUrl,
@@ -188,7 +189,7 @@ export async function captureAndRun(args: {
         user_id: args.user.id,
         run_id: null,
         kind: "storage",
-        summary: "Frozen paragraphs are in the database. The private storage copy was not written.",
+        summary: "Saved passages are in the database. The private storage copy was not written.",
         proposal_id: null,
         created_at: new Date().toISOString(),
       },
@@ -447,6 +448,51 @@ export async function runPanel(args: {
     deduped = [];
     failures.push({ role_id: "conductor", reason: "Duplicate proposal ids collided across roles." });
   }
+  const stillMissing: string[] = [];
+  if (highlightPlan) {
+    const missing = highlighted.filter((id) => !deduped.some((proposal) => proposal.paragraph_id === id));
+    for (const paragraphId of missing) {
+      if (callsUsed >= callBudget || budgetBlocked()) {
+        stillMissing.push(paragraphId);
+        continue;
+      }
+      const retry = await runRole({
+        roleId: "skeptic",
+        uses,
+        history,
+        source: args.source,
+        store,
+        costs,
+        live,
+        userId: args.userId,
+        runId,
+        callBudget,
+        usdBudget,
+        callsUsedRef: () => callsUsed,
+        retryOf: "quote-check",
+        focusParagraphIds: [paragraphId],
+      });
+      callsUsed += retry.calls;
+      let recovered = false;
+      if (retry.ok && retry.batch) {
+        try {
+          const parted = dropMismatches(retry.batch, args.source, {
+            role: "skeptic",
+            model: retry.modelId || cannedModel || DEMO_MODEL_ID,
+            promptVersion: retry.promptVersion || "1.0.0",
+            declaredUses: [],
+          });
+          if (parted.kept.length) {
+            deduped.push(...parted.kept);
+            recovered = true;
+          }
+        } catch {
+          recovered = false;
+        }
+      }
+      if (!recovered) stillMissing.push(paragraphId);
+    }
+  }
   const marked = markExploration(deduped, priorNonSkeptic);
   const now = new Date().toISOString();
   const rows: ProposalRecord[] = marked.proposals.slice(0, 8).map((proposal) => ({
@@ -457,6 +503,19 @@ export async function runPanel(args: {
     created_at: now,
   }));
   if (rows.length) await store.insertProposals(rows);
+  if (stillMissing.length) {
+    await store.insertAudit(
+      stillMissing.map((paragraphId) => ({
+        id: nid("aud"),
+        user_id: args.userId,
+        run_id: runId,
+        kind: "quote_dropped" as const,
+        summary: highlightMissSummary(paragraphId),
+        proposal_id: null,
+        created_at: now,
+      })),
+    );
+  }
   if (droppedAudit.length) {
     await store.insertAudit(
       droppedAudit.map((drop) => ({
@@ -610,6 +669,17 @@ async function callAgent(args: {
   }
 }
 
+function suggestionTask(source: FrozenSource, focusIds?: string[]): string {
+  const rule =
+    "The judgment field must be one or two complete sentences a person could accept or reject. Do not put a label such as counterjudgment, counter, support, or challenge in the judgment field. The quote must be one contiguous sentence copied character for character from the passage text, including its punctuation. Do not paraphrase the quote. paragraph_id must be that passage's id.";
+  if (!focusIds?.length) return `${rule} Return at most two proposals.`;
+  const lines = focusIds.map((id) => {
+    const paragraph = source.paragraphs.find((item) => item.id === id);
+    return paragraph ? `${paragraph.id}: ${paragraph.text}` : id;
+  });
+  return `${rule} Return one proposal for each of these passages and no others. At most two.\n${lines.join("\n")}`;
+}
+
 async function runRole(args: {
   roleId: string;
   uses: DeclaredUse[];
@@ -648,9 +718,7 @@ async function runRole(args: {
   const basePayload: Record<string, unknown> = {
     source: args.source,
     accepted_history: args.history,
-    task: args.focusParagraphIds?.length
-      ? `The reader highlighted these paragraph ids: ${args.focusParagraphIds.join(", ")}. Return one proposal for each of those paragraphs, and no others. At most two proposals. Each quote must be an exact substring of that paragraph, and paragraph_id must be that paragraph's id.`
-      : "Return at most two proposals. Each quote must be an exact substring of one frozen paragraph, and paragraph_id must be that paragraph's id.",
+    task: suggestionTask(args.source, args.focusParagraphIds),
     runtime_provenance: { model_id: modelId, prompt_version: promptVersion, role_id: args.roleId },
   };
   if (agentId === "role" && use) {

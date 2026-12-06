@@ -13,7 +13,7 @@ Why save conclusions, not bookmarks: a bookmark forgets why you saved the page. 
 
 How it works:
 1. Save a page, or paste text. Try a sample if you do not have your own article. Trying the sample without an account does not create an account.
-2. Highlight passages if you want suggestions about those. If you highlight some, the AI reviewers use those passages. If you highlight none, the reviewers choose. Each suggestion must quote the page word for word. The site checks the quote and hides a mismatch. If you highlight more passages than the reviewers can cover, Shannon says which ones it left.
+2. Highlight passages by clicking them in the list. Click again to turn one off. Do not drag to select words. If you highlight some, the AI reviewers use those passages. If you highlight none, the reviewers choose. Each suggestion must quote the page word for word. The site checks the quote and hides a mismatch. If you highlight more passages than the reviewers can cover, Shannon says which ones it left.
 3. Accept or reject. What you accept is in My saved conclusions. What you reject is not listed there.
 
 To start an account, use your name, email, and a password you type twice. Shannon emails a 6-digit code. Type it on the check-your-email page. The link in that message also works, unless something else opens the link first.
@@ -55,7 +55,7 @@ const WHY =
   "A bookmark forgets why you saved the page. A search tool is not a record of what you decided. Weeks later you can ask what you concluded, and Shannon answers from the conclusions you accepted, with the exact quotation from each article.";
 
 const HIGHLIGHT =
-  "1. Paste text, or try a sample.\n2. Click Highlight passages for the ones you want. Leave them plain if you want the reviewers to choose.\n3. Choose Get AI suggestions. Each suggestion quotes a passage you highlighted. If there are more highlights than the reviewers can cover, the next screen says which ones were left.";
+  "1. Paste text, or try a sample.\n2. Click a passage in the list to turn it on. Click it again to turn it off. Do not drag across the words.\n3. Choose Get AI suggestions. Each suggestion quotes a passage you clicked. If there are more highlights than the reviewers can cover, the next screen says which ones were left.";
 
 const EXTENSION =
   "1. Sign in.\n2. Open Get the save button and copy the save token from Settings into the browser button.\n3. On the page you are reading, choose Save to Shannon.";
@@ -133,6 +133,8 @@ Q: Tell me about yourself.
 A: Shannon helps you turn something you read into a conclusion you can trust. You save a page, get a suggestion that quotes it word for word, and accept or reject. Only what you accept stays in My saved conclusions. To see it, try a sample, or create an account.
 Q: How do I save a page?
 A: 1. Sign in. 2. On Save a page, paste text or try a sample, then choose Get AI suggestions. 3. Accept the suggestion if the quote is really from that page.
+Q: How do I highlight passages?
+A: Click a passage in the list to turn it on. Click it again to turn it off. Do not drag across the words. Then choose Get AI suggestions.
 Q: Is my data private?
 A: Yes. Pages you save and suggestions you accept stay on your account. Other people using Shannon cannot see them.
 

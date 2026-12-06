@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { DecisionForm } from "@/components/decision-form";
 import { QuotedParagraph } from "@/components/quoted";
 import { Badge } from "@/components/ui/badge";
-import { decideProposal } from "@/lib/actions";
+import { decideProposal, retryPassage } from "@/lib/actions";
 import { getCurrentUser } from "@/lib/auth";
+import { conclusionPresentation, passageNumber } from "@/lib/shannon/conclusion-heading";
 import { roleLabel } from "@/lib/shannon/core";
 import { getStore } from "@/lib/store";
 
@@ -52,7 +53,7 @@ export default async function ReviewPage({
 
       {query.saved === "accepted" ? (
         <p className="rounded-2xl border border-line bg-card px-4 py-3 text-sm" role="status">
-          Accepted. It is in My saved conclusions, with the quotation. <Link className="underline" href="/app/register">Search it</Link>.
+          Accepted. It is in My saved conclusions, with the quotation. <Link className="underline" href="/app/saved">Search it</Link>.
         </p>
       ) : null}
       {query.saved === "rejected" ? (
@@ -65,6 +66,27 @@ export default async function ReviewPage({
           {budgetNote}
         </p>
       ) : null}
+
+      {audit
+        .filter((entry) => entry.summary.startsWith("No suggestion passed the quote check for Passage"))
+        .map((entry) => {
+          const paragraphId = entry.summary.match(/Passage (\d+)/)?.[1];
+          const id = paragraphId ? `p${paragraphId}` : "";
+          return (
+            <div key={entry.id} className="rounded-2xl border border-line bg-card px-4 py-3 text-sm" role="status">
+              <p>{entry.summary}</p>
+              {id ? (
+                <form action={retryPassage} className="mt-3">
+                  <input type="hidden" name="source_id" value={source.source_id} />
+                  <input type="hidden" name="paragraph" value={id} />
+                  <button type="submit" className="inline-flex min-h-11 items-center rounded-full bg-seal px-4 text-sm text-seal-ink">
+                    Try again
+                  </button>
+                </form>
+              ) : null}
+            </div>
+          );
+        })}
 
       {pending.length === 0 ? (
         <p className="text-sm text-ink-soft">
@@ -80,10 +102,10 @@ export default async function ReviewPage({
                 <Badge variant="brass">Pending</Badge>
                 <Badge>{roleLabel(proposal.role_id)}</Badge>
                 {proposal.exploration ? <Badge variant="seal">Extra suggestion</Badge> : null}
-                <span className="text-xs text-ink-soft">Passage {proposal.paragraph_id.replace(/^p/, "")}</span>
+                <span className="text-xs text-ink-soft">Passage {passageNumber(proposal.paragraph_id)}</span>
                 {highlighted.has(proposal.paragraph_id) ? <span className="text-xs text-ink-soft">You highlighted this</span> : null}
               </div>
-              <h2 className="mt-4 font-serif text-2xl leading-snug">{proposal.judgment}</h2>
+              <SuggestionTitle judgment={proposal.judgment} reasoning={proposal.reasoning} />
               <div className="mt-4 rounded-2xl bg-paper px-4 py-3">
                 <QuotedParagraph text={paragraphs.get(proposal.paragraph_id) ?? proposal.quote} quote={proposal.quote} />
               </div>
@@ -121,7 +143,7 @@ export default async function ReviewPage({
           <ul className="mt-3 grid gap-2 text-sm">
             {decided.map((proposal) => (
               <li key={proposal.proposal_id} className="rounded-xl border border-line px-3 py-2">
-                <span className="uppercase tracking-wide text-ink-soft">{proposal.status}</span> · {roleLabel(proposal.role_id)} · {proposal.judgment}
+                <span className="text-ink-soft">{proposal.status === "accepted" ? "Accepted" : "Rejected"}</span> · {roleLabel(proposal.role_id)} · {conclusionPresentation(proposal.judgment, proposal.reasoning).title}
               </li>
             ))}
           </ul>
@@ -129,16 +151,26 @@ export default async function ReviewPage({
       ) : null}
 
       <details className="rounded-2xl border border-line bg-card p-4">
-        <summary className="cursor-pointer font-medium">Frozen paragraphs</summary>
+        <summary className="cursor-pointer font-medium">Passages</summary>
         <ol className="mt-4 grid gap-4">
           {source.paragraphs.map((paragraph) => (
             <li key={paragraph.id}>
-              <p className="text-xs uppercase tracking-wide text-ink-soft">{paragraph.id}</p>
+              <p className="text-xs text-ink-soft">Passage {passageNumber(paragraph.id)}</p>
               <p className="mt-1 font-quote text-lg leading-relaxed">{paragraph.text}</p>
             </li>
           ))}
         </ol>
       </details>
     </div>
+  );
+}
+
+function SuggestionTitle({ judgment, reasoning }: { judgment: string; reasoning: string }) {
+  const shown = conclusionPresentation(judgment, reasoning);
+  return (
+    <>
+      {shown.tag ? <p className="mt-3 text-xs text-ink-soft">{shown.tag}</p> : null}
+      <h2 className="mt-2 font-serif text-2xl leading-snug">{shown.title}</h2>
+    </>
   );
 }
