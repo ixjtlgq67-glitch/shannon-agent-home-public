@@ -23,7 +23,7 @@ export default function HomePage() {
             </div>
             <p className="mt-4 max-w-xl text-sm text-ink-soft">
               Confirm the email first, then save a page. You can also{" "}
-              <Link className="underline" href="/try">
+              <Link className="underline" href="/try" prefetch={false}>
                 try the sample without an account
               </Link>
               . That sample is not saved to your account.
