@@ -21,7 +21,7 @@ export default function HelpPage() {
                 Check your email. Type the 6-digit confirmation code on the next page. The link in the same message also signs you in, unless a mail scanner opened it first. The code cannot be used up that way.
               </li>
               <li>
-                If you do not see the message, choose Resend code. In demo mode, with no email service, open the <Link className="underline" href="/inbox">local inbox</Link> and read the code there.
+                If you do not see the message, check your spam or junk folder. School email like Columbia often filters it there. Then choose Resend code. In demo mode, with no email service, open the <Link className="underline" href="/inbox">local inbox</Link> and read the code there.
               </li>
               <li>If the email already has an account, the sign-up page says so. Sign in, or reset the password. If the account is still waiting on a code, use Resend code.</li>
               <li>

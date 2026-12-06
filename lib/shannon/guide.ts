@@ -16,7 +16,7 @@ How it works:
 2. Highlight passages by clicking them in the list. Click again to turn one off. Do not drag to select words. If you highlight some, the AI reviewers use those passages. If you highlight none, the reviewers choose. Each suggestion must quote the page word for word. The site checks the quote and hides a mismatch. If you highlight more passages than the reviewers can cover, Shannon says which ones it left.
 3. Accept or reject. What you accept is in My saved conclusions. What you reject is not listed there.
 
-To start an account, use your name, email, and a password you type twice. Shannon emails a 6-digit code. Type it on the check-your-email page. The link in that message also works, unless something else opens the link first.
+To start an account, use your name, email, and a password you type twice. Shannon emails a 6-digit code. Type it on the check-your-email page. The link in that message also works, unless something else opens the link first. Can't find it? Check your spam or junk folder. School email like Columbia often filters it there.
 
 To save the page you are already reading, sign in and follow Help for the browser button. It asks for a save token from Settings. Without that token it asks you to sign in.
 
@@ -46,7 +46,7 @@ const PRIVACY =
   "Yes. Pages you save, and the suggestions you accept, stay on your account. Other people using Shannon cannot see them.";
 
 const ACCOUNT =
-  "Open an account with your name, email, and a password you type twice. Shannon emails a 6-digit code. Type that code on the check-your-email page. The link in the same message works too, unless something else opens it first.";
+  "Open an account with your name, email, and a password you type twice. Shannon emails a 6-digit code. Type that code on the check-your-email page. The link in the same message works too, unless something else opens it first. Can't find it? Check your spam or junk folder. School email like Columbia often filters it there.";
 
 const HOW =
   "After you save a page, highlight the passages that matter, then get AI suggestions. Each suggestion quotes those words exactly, and the site checks the quote. If you highlight nothing, the reviewers choose the passages. Accept or reject. Only what you accept is kept.";
