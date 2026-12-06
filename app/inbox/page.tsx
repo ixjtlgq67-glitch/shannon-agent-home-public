@@ -32,6 +32,7 @@ export default async function InboxPage() {
               <p className="text-xs uppercase tracking-wide text-ink-soft">To {item.to}</p>
               <h2 className="mt-2 font-serif text-2xl">{item.subject}</h2>
               <p className="mt-3 text-sm leading-relaxed">{item.body}</p>
+              {item.code ? <p className="mt-3 font-serif text-3xl tracking-[0.3em]">{item.code}</p> : null}
               {item.kind === "reset" ? (
                 <Link className="mt-4 inline-flex min-h-11 items-center rounded-full bg-seal px-4 text-sm text-seal-ink" href={`/reset-password?token=${item.token}`}>
                   Choose a new password

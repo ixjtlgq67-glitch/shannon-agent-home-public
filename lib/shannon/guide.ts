@@ -4,26 +4,25 @@ import { isLiveModels, modelName } from "@/lib/config";
 import { DEMO_MODEL_ID } from "./pricing";
 
 /**
- * Product facts the guide may use. This is not the register chatbot.
+ * Facts the guide may use, written the way a first-time visitor should hear them.
  * The register chatbot still answers only from accepted judgments.
  */
-export const SHANNON_GROUNDING = `Shannon is a register of judgments a person has accepted. Each judgment is tied to an exact quotation from a source that person saved.
+export const SHANNON_GROUNDING = `Shannon is for someone who saves what they read and later cannot remember why it mattered. It is an AI bookmark. It turns a page into a conclusion you can trust, because every suggestion has to quote the source word for word. The site checks that quote. You accept the suggestion or set it aside. Only what you accept is kept, and it is still there after you leave and come back.
 
-You save a page or paste a passage. Shannon freezes the text into paragraphs with stable locators. A small panel of role agents proposes judgments. Each proposal has to quote the frozen source exactly. Server code, not a model, checks that quotation. A mismatch is dropped and written to the audit log. You do not see it as a pending judgment.
+How it works:
+1. Save a web page, or paste a passage. The Harbor Line notes are a short sample you can load without bringing your own article. Trying that sample without an account does not create an account.
+2. Shannon suggests a short conclusion. The suggestion must use the page's own words. The site compares the quote to what you saved and hides a suggestion that does not match.
+3. You accept it or set it aside. What you accept is yours to search later. What you set aside is not shown with the things you kept.
 
-You accept or reject each pending judgment. Only an acceptance enters the register. A rejection stays in the audit log and does not enter the register. The register is still there after you sign out and sign back in.
+To start an account, use your name, email, and a password you type twice. Shannon emails a 6-digit code. Type it on the check-your-email page. The link in that message also works, unless something else opens the link first.
 
-To start, open a register with your name, email, and a password of at least 8 characters. Shannon sends a confirmation email. Open the link, which returns you to this site, and you are signed in. You can sign out from the header and sign back in. A forgotten password can be reset from the sign-in page.
+To save the page you are already reading, sign in and follow Help for the browser button. It asks for a save token from Settings. Without that token it asks you to sign in.
 
-The panel is the part that needs a model. A standing Skeptic always sits. Other roles follow uses you declare. Each role returns at most two proposals, and the panel seats at most four roles. With OPENAI_API_KEY set on the server, the panel uses live models. With no key, the panel uses canned proposals that still have to pass the same quotation check.
+Privacy: pages you save and conclusions you accept are visible only on your account. Other people using Shannon cannot see them. A feedback note is also only yours to read in the app. The team can review those notes before a class presentation.
 
-Ask Shannon answers questions about the product from this guide. If you are signed in and you ask about judgments you accepted, the answer comes only from your register. It does not search the open web, and it does not see rejections or other people.
+If you are signed in and you ask about a conclusion you accepted, Shannon answers from those only. It does not search the open web, and it does not use things you set aside.
 
-Help is a page linked from the header. It walks through sign-up, saving a page, accepting a judgment, the save button, and coming back later. Feedback is a short note you can send from inside the library after you sign in. You can read your own notes. Other readers cannot.
-
-The Chrome or Edge extension saves the page you are reading. Sign in, copy the save token from Settings, and paste it into the extension. If the extension has no token and no signed-in session, it asks you to sign in. A bookmarklet on the same page does the same job.
-
-A sample called the Harbor Line notes is synthetic. You can load it to see a pending panel without bringing your own article. Trying that sample without an account does not create your register.`;
+If a question is not covered here, say so and point to the Help page.`;
 
 export type GuideResult = {
   answer: string;
@@ -35,37 +34,50 @@ export type GuideResult = {
   latency_ms: number;
 };
 
-const WHAT_IS =
-  "Shannon is a register of judgments you have accepted. You save a page or paste a passage. Role agents propose judgments that quote that source exactly. Server code checks each quotation against the frozen paragraph. Only an acceptance enters the register, and it is still there after you sign out.";
+const ABOUT =
+  "I'm Shannon. I help you turn something you read into a conclusion you can trust.\n\n1. Save a page, or paste a passage.\n2. I suggest a judgment that quotes those words exactly. The site checks the quote, and you accept it or set it aside.\n3. Only what you accept is kept.\n\nNext, load the Harbor Line sample, or open an account if you want it under your name.";
+
+const SAVE =
+  "1. Sign in.\n2. On Save, paste a page or load the Harbor Line notes, then choose Save and run the panel.\n3. Read the suggestion. Accept it if the quote is really from that page.";
+
+const PRIVACY =
+  "Yes. Pages you save, and the suggestions you accept, stay on your account. Other people using Shannon cannot see them.";
 
 const ACCOUNT =
-  "Open a register with your name, email, and a password. Shannon sends a confirmation email. Open the link to enter the library, then sign out and sign back in whenever you need the judgments you accepted. If you forget the password, use the reset link on the sign-in page. In demo mode, with no Supabase project, the confirmation note is in the local inbox instead of a real mailbox.";
+  "Open an account with your name, email, and a password you type twice. Shannon emails a 6-digit code. Type that code on the check-your-email page. The link in the same message works too, unless something else opens it first.";
 
-const PANEL =
-  "The panel proposes judgments after you save a source. A Skeptic always sits, and your declared uses fill the other seats, at most four roles and two proposals each. Every quotation has to match the frozen paragraph exactly. The server drops a mismatch before you see it. Live models run when OPENAI_API_KEY is set. With no key, canned proposals still go through that same check.";
-
-const ASK =
-  "Ask Shannon can answer what this product does, using a short guide. When you are signed in and you ask about a judgment you accepted, the answer cites that register entry and does not look at the open web. If the model is unavailable, you still get the guide answer.";
+const HOW =
+  "After you save a page, I suggest a short conclusion that has to quote the page word for word. The site checks that quote before you see it. You accept the suggestion or set it aside. Only what you accept is kept.";
 
 const EXTENSION =
-  "To save the page you are on, sign in and open Get the save button or Settings. Copy the save token into the Chrome or Edge extension. The extension asks you to sign in when it has no token. You can also drag the bookmarklet onto the bookmarks bar.";
+  "1. Sign in.\n2. Open Get the save button and copy the save token from Settings into the browser button.\n3. On the page you are reading, choose Save to Shannon.";
 
 const FEEDBACK =
-  "After you sign in, Feedback in the library takes a short note about what to change. The note is stored for your account only. The team reads those notes, plus accept and reject counts, before the final presentation. The Help page describes who will be asked and what the team hopes to learn.";
+  "After you sign in, Feedback in the library takes a short note about what to change. Only you can read that note in the app.";
 
 const MINE =
-  "Questions about judgments you accepted are answered from your register, and only after you have accepted one. Save a source, accept a proposal, and ask again. Until then, Shannon can still explain the product from the guide.";
+  "I can answer from conclusions you have accepted, once you have accepted one. Save a page, accept a suggestion, and ask again.";
+
+const FALLBACK = "I can tell you what Shannon is for, how to save a page, and how a suggestion gets kept. The Help page has the longer walk-through.";
 
 export function cannedGuide(question: string): string {
   const q = question.toLowerCase();
-  if (/what(?:'s| is) shannon|who is shannon|what does shannon/.test(q) || q.trim() === "shannon") return WHAT_IS;
-  if (/sign ?up|sign ?in|sign ?out|log ?in|log ?out|password|confirm|verification|inbox|email/.test(q)) return ACCOUNT;
-  if (/panel|skeptic|role|quot|openai|canned|model|judgment/.test(q)) return PANEL;
-  if (/extension|bookmark|save token|save button/.test(q)) return EXTENSION;
-  if (/feedback|survey|presentation/.test(q)) return FEEDBACK;
-  if (/\b(i|my|me)\b/.test(q) && /\b(accept|register|kept|saved)\b/.test(q)) return MINE;
-  if (/help|how do i|how does|ask shannon|chat/.test(q)) return ASK;
-  return `${WHAT_IS} The Help page walks through sign-up, the panel, and how to find a judgment you kept.`;
+  if (/tell me about yourself|who are you|what are you|what is this|what's this|what(?:'s| is) shannon|who is shannon|what does shannon/.test(q) || q.trim() === "shannon") {
+    return ABOUT;
+  }
+  if (/private|privacy|my data|who can see/.test(q)) return PRIVACY;
+  if (/how do i save|save a page|save the page|extension|bookmark|save token|save button/.test(q)) {
+    return /extension|bookmark|save token|save button/.test(q) ? EXTENSION : SAVE;
+  }
+  if (/sign ?out|log ?out/.test(q)) {
+    return "Sign out is in the header, next to your name. Come back later with the same email. What you accepted is still there.";
+  }
+  if (/sign ?up|sign ?in|password|confirm|verification|inbox|email/.test(q)) return ACCOUNT;
+  if (/how does (it|this|shannon) work|suggestion|judgment|quot/.test(q)) return HOW;
+  if (/feedback|survey/.test(q)) return FEEDBACK;
+  if (/\b(i|my|me)\b/.test(q) && /\b(accept|kept|saved)\b/.test(q)) return MINE;
+  if (/^help\b|how do i|how does/.test(q)) return FALLBACK;
+  return FALLBACK;
 }
 
 /** Platform questions stay on the guide. Questions about the reader's own accepted judgments use the register. */
@@ -74,7 +86,7 @@ export function prefersGuide(question: string, registerCount: number): boolean {
   const aboutMine = /\b(i|my|me)\b/.test(q) && /\b(accept|register|judgment|quote|saved|kept)\b/.test(q);
   if (aboutMine && registerCount > 0) return false;
   if (registerCount === 0) return true;
-  return /shannon|sign ?up|sign ?in|sign ?out|log ?in|password|confirm|email|help|extension|bookmark|feedback|how do|how does|panel|skeptic|quotation|quote|canned|openai|cost/.test(
+  return /shannon|who are you|what are you|about yourself|what is this|what's this|sign ?up|sign ?in|sign ?out|log ?out|password|confirm|email|help|extension|bookmark|feedback|private|privacy|how do|how does|suggestion|quotation|quote|cost|harbor/.test(
     q,
   );
 }
@@ -96,10 +108,29 @@ export async function answerGuide(question: string): Promise<GuideResult> {
     setDefaultOpenAIClient(new OpenAI({ apiKey: process.env.OPENAI_API_KEY, maxRetries: 0 }));
     const agent = new Agent({
       name: "Shannon guide",
-      instructions: `Answer the reader's question using only the grounding text. If the grounding does not contain the answer, say so and point them to the Help page. Do not invent product behavior. Do not say a model verified a quotation. English only. Plain sentences.\n\nGrounding:\n${SHANNON_GROUNDING}`,
+      instructions: `You are Shannon, talking with someone who just arrived. Sound like a friendly product guide, not a manual.
+
+Answer only the question they asked. Two to four short sentences by default. Warm and plain. Do not list features they did not ask about.
+Do not say register, frozen, locator, panel, Skeptic, audit log, or prompt. Say account, saved page, quote, suggestion, and kept.
+Do not invent behavior. Use only the facts below. If the facts do not cover it, say so and point them to Help.
+Do not say a model verified a quote. The site checks the quote. English only.
+
+When they ask who you are or what this is: one sentence on the purpose, then how it works in three short steps, then one next step (the Harbor Line sample, or opening an account).
+When they ask how to do something: short numbered steps, then stop.
+
+Examples:
+Q: Tell me about yourself.
+A: I'm Shannon. I help you turn something you read into a conclusion you can trust. You save a page, I suggest a judgment that quotes it word for word, and you decide whether to keep it. Only what you accept stays. If you want to see it, load the Harbor Line sample, or open an account.
+Q: How do I save a page?
+A: 1. Sign in. 2. On Save, paste the page or load the Harbor Line notes, then choose Save and run the panel. 3. Read the suggestion and accept it if the quote is really from that page.
+Q: Is my data private?
+A: Yes. Pages you save and suggestions you accept stay on your account. Other people using Shannon cannot see them.
+
+Facts:
+${SHANNON_GROUNDING}`,
       model: modelName(),
       tools: [],
-      modelSettings: { maxTokens: 400, store: false },
+      modelSettings: { maxTokens: 220, store: false },
     });
     const result = await run(agent, question.slice(0, 1000), { maxTurns: 1 });
     const text = typeof result.finalOutput === "string" ? result.finalOutput.trim() : "";

@@ -3,6 +3,7 @@ import path from "path";
 import { tmpdir } from "os";
 import { describe, expect, it } from "vitest";
 import { answerGuide, prefersGuide } from "@/lib/shannon/guide";
+import { classifySignUp, friendlyOtpError, passwordsMatch } from "@/lib/signup-account";
 import { MemoryStore } from "@/lib/store/memory";
 
 function store() {
@@ -17,8 +18,14 @@ describe("platform guide", () => {
       const result = await answerGuide("what is Shannon?");
       expect(result.mode).toBe("canned");
       expect(result.degraded).toBe(false);
-      expect(result.answer.toLowerCase()).toMatch(/register/);
-      expect(result.answer.toLowerCase()).toMatch(/quot/);
+      expect(result.answer.toLowerCase()).toMatch(/quote/);
+      expect(result.answer.toLowerCase()).toMatch(/accept/);
+      expect(result.answer.toLowerCase()).not.toMatch(/bookmarklet|locator|password reset/);
+      const about = await answerGuide("tell me about yourself");
+      expect(about.answer).toContain("1.");
+      expect(about.answer.toLowerCase()).not.toMatch(/bookmarklet|locator/);
+      const steps = await answerGuide("How do I save a page?");
+      expect(steps.answer).toMatch(/^1\./);
     } finally {
       if (previous === undefined) delete process.env.OPENAI_API_KEY;
       else process.env.OPENAI_API_KEY = previous;
@@ -89,6 +96,65 @@ describe("feedback migration", () => {
   });
 });
 
+describe("sign-up account checks", () => {
+  it("rejects a password that does not match", () => {
+    expect(passwordsMatch("correct-horse", "correct-horse")).toBe(true);
+    expect(passwordsMatch("correct-horse", "correct-horses")).toBe(false);
+    expect(passwordsMatch("", "")).toBe(false);
+  });
+
+  it("treats an empty identities array as an already confirmed account", () => {
+    expect(classifySignUp({ identities: [], created_at: new Date().toISOString() })).toBe("confirmed");
+    expect(
+      classifySignUp({
+        identities: [{ provider: "email" }],
+        created_at: new Date(Date.now() - 60_000).toISOString(),
+      }),
+    ).toBe("unconfirmed");
+    expect(
+      classifySignUp({
+        identities: [{ provider: "email" }],
+        created_at: new Date().toISOString(),
+      }),
+    ).toBe("created");
+  });
+
+  it("names a wrong code and an expired code", () => {
+    expect(friendlyOtpError("Token has expired or is invalid")).toMatch(/expired/i);
+    expect(friendlyOtpError("Email link is invalid or has expired")).toMatch(/expired/i);
+    expect(friendlyOtpError("otp_expired")).toMatch(/expired/i);
+  });
+});
+
+describe("repeat sign-up", () => {
+  it("stays unconfirmed until the code is used, then reports the email as taken", async () => {
+    const memory = store();
+    const first = await memory.beginSignUp({
+      email: "ada@example.com",
+      password: "correct-horse",
+      displayName: "Ada Reader",
+    });
+    expect(first.status).toBe("created");
+    const again = await memory.beginSignUp({
+      email: "ada@example.com",
+      password: "correct-horse",
+      displayName: "Ada Reader",
+    });
+    expect(again.status).toBe("unconfirmed");
+    const mail = (await memory.mailboxFor(first.userId)).find((item) => item.code);
+    expect(mail?.code).toMatch(/^\d{6}$/);
+    const session = await memory.confirmCode("ada@example.com", mail!.code!);
+    expect(session.userId).toBe(first.userId);
+    const taken = await memory.beginSignUp({
+      email: "ada@example.com",
+      password: "another-horse",
+      displayName: "Ada Reader",
+    });
+    expect(taken.status).toBe("confirmed");
+    await expect(memory.confirmCode("ada@example.com", "000000")).rejects.toThrow(/match|confirmed/i);
+  });
+});
+
 describe("public entry", () => {
   it("sends the landing page to sign-up and keeps help and ask linked", () => {
     const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
@@ -99,6 +165,22 @@ describe("public entry", () => {
     expect(page).toContain('href="/help"');
     expect(page).toContain('href="/ask"');
     expect(help).toContain("confirmation");
+    expect(help).not.toMatch(/Cost per accepted|estimated cost/);
+    const shell = readFileSync(new URL("../components/shell.tsx", import.meta.url), "utf8");
+    expect(shell).not.toContain("/app/ledger");
+    expect(page).not.toMatch(/Cost per accepted|model spend/);
+    const ledger = readFileSync(new URL("../app/app/ledger/page.tsx", import.meta.url), "utf8");
+    expect(ledger).toContain('redirect("/app")');
+    expect(ledger).not.toContain("formatUsd");
+    expect(help).toContain("6-digit");
+    const signup = readFileSync(new URL("../components/signup-form.tsx", import.meta.url), "utf8");
+    expect(signup).toContain("Confirm password");
+    expect(signup).toContain("Those passwords do not match.");
+    expect(signup).toContain("This email already has a Shannon account.");
+    expect(signup).toContain('href="/forgot-password"');
+    const template = readFileSync(new URL("../docs/supabase-email-templates.md", import.meta.url), "utf8");
+    expect(template).toContain("{{ .Token }}");
+    expect(template).toContain("{{ .ConfirmationURL }}");
     expect(help).toMatch(/Feedback/);
     expect(help).toContain("What is Shannon?");
   });

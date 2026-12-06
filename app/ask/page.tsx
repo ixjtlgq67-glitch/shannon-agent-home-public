@@ -8,10 +8,13 @@ export default function AskPage() {
       <main id="main" className="mx-auto max-w-3xl px-4 py-10">
         <h1 className="font-serif text-4xl">Ask Shannon</h1>
         <p className="mt-3 max-w-2xl text-ink-soft">
-          Ask what Shannon is, how a register works, or how to save a page. Answers come from a short guide about this site. Signed-in questions about judgments you accepted use your register instead, and those turns are kept.
+          New here? Ask what Shannon is for, or how to save a page. If you have already kept a suggestion, you can ask about that too.
         </p>
         <div className="mt-8">
-          <AskShannon variant="page" />
+          <AskShannon
+            variant="page"
+            suggestions={["What is Shannon?", "How do I save a page?", "Is my data private?", "How do I sign up?"]}
+          />
         </div>
       </main>
     </div>

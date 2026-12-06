@@ -18,11 +18,16 @@ export default function HelpPage() {
             <h2 className="font-serif text-2xl text-ink">Open a register</h2>
             <ol className="mt-2 list-decimal space-y-2 pl-5">
               <li>
-                From the landing page, choose <Link className="underline" href="/signup">Open a register</Link>. Add the name that will sign your decisions, an email, and a password of at least 8 characters.
+                From the landing page, choose <Link className="underline" href="/signup">Open a register</Link>. Add the name that will sign your decisions, an email, and a password of at least 8 characters. Type the password again. The two fields have to match.
               </li>
-              <li>Check that inbox for the confirmation message. Open the link. It returns you to this site, signed in.</li>
               <li>
-                If you do not see the message, use Send the email again on the check-your-email screen. In demo mode, with no Supabase project, open the <Link className="underline" href="/inbox">local inbox</Link> instead.
+                Check that inbox. On the check-your-email page, type the 6-digit confirmation code. The link in the same message still signs you in, unless a mail scanner opened it first. The code cannot be used up that way.
+              </li>
+              <li>
+                If you do not see the message, use Resend code. In demo mode, with no Supabase project, open the <Link className="underline" href="/inbox">local inbox</Link> and read the code there.
+              </li>
+              <li>
+                If the email already has an account, the sign-up page says so and stays there. Sign in, or reset the password. If that account is still waiting on a code, use Resend code.
               </li>
               <li>
                 Sign out from the header when you are done. <Link className="underline" href="/login">Sign in</Link> later with the same email and password. The register is unchanged.
@@ -50,7 +55,7 @@ export default function HelpPage() {
           <section>
             <h2 className="font-serif text-2xl text-ink">Ask Shannon</h2>
             <p className="mt-2">
-              The Ask Shannon button is on every page, and the same conversation is at <Link className="underline" href="/ask">Ask Shannon</Link>. It answers questions about this site from a short guide, including “What is Shannon?”. If you are signed in and you ask about a judgment you accepted, the answer cites that register entry and does not search the open web. With no model key, the guide still answers.
+              The Ask Shannon button is on every page, and the same conversation is at <Link className="underline" href="/ask">Ask Shannon</Link>. It answers plain questions about this site, including “What is Shannon?”. If you are signed in and you ask about a suggestion you accepted, the answer uses that suggestion and does not search the open web.
             </p>
           </section>
           <section>
@@ -73,12 +78,6 @@ export default function HelpPage() {
             <h2 className="font-serif text-2xl text-ink">The quotation check</h2>
             <p className="mt-2">
               Server code, not a model, checks that the quotation is an exact substring of the frozen paragraph named by the locator. A run is complete when every seated role answered, and incomplete when one timed out or failed. Successful proposals are kept either way. The screen names the role that failed.
-            </p>
-          </section>
-          <section>
-            <h2 className="font-serif text-2xl text-ink">Cost</h2>
-            <p className="mt-2">
-              Every model call logs model, prompt version, tokens, latency, and an estimated cost from a versioned price table. Missing usage is unknown, not zero. Cost per accepted judgment divides all of that spend, including rejected work and retries, by the number accepted.
             </p>
           </section>
           <section>

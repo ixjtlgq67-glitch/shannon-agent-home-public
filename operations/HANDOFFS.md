@@ -1,5 +1,14 @@
 # Session handoffs
 
+## 2026-12-06 — Confirmation code and matching passwords
+Task: password confirmation on sign-up, a 6-digit code beside the existing link, and a sign-up page that names an email which already has an account. State: branch `cursor/p4b-confirm-code-c13f`. No dashboard change was made. No service-role key. No live model call.
+
+Files: `lib/signup-account.ts`, `lib/actions.ts`, `lib/store/memory.ts`, `components/signup-form.tsx`, `components/confirm-code-form.tsx`, `app/signup/page.tsx`, `app/check-email/page.tsx`, `app/forgot-password/page.tsx`, `app/help/page.tsx`, `docs/supabase-email-templates.md`, `tests/p4b.test.ts`.
+
+Validation: `tsc --noEmit` passed. `npm test` 53 passed. ESLint on the touched files reported no warnings. `next build` was not run here because the last attempt on this VM died with SIGBUS.
+
+Next owner: Qi pastes the confirm-signup template. OTP length stays at the Supabase default of 6.
+
 ## 2026-12-05 — P4b live-site gaps
 Task: make the Next.js app meet the class checklist for sign-up with email confirmation, a visible guide chatbot, help, and feedback. State: implemented on `cursor/p4b-signup-chat-feedback-c13f`. Supabase migration is written and not applied. No live model call was made. No production security test was run.
 

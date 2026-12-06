@@ -12,6 +12,12 @@ These are implementation choices, not additional claims approved in the assignme
 ## 2026-10-26 — Resolve the prototype panel bound conservatively
 The final spec says user-defined roles plus Skeptic, and at most eight proposals from four roles. This implementation counts Skeptic among those four: up to three declared-use roles plus Skeptic, two proposals each. Concept is a separate metadata call. Confirm this interpretation with the team if expanding scope.
 
+## 2026-12-06 — Spend stays off the reader’s screen
+The ledger page, its nav link, and the cost sentences on the landing page and Help are removed. `/app/ledger` and `/ledger` redirect to `/app`. Cost events, budgets, and the price table stay in server code and in Postgres. Readers are not shown tokens or dollars.
+
+## 2026-12-06 — Confirmation code beside the link
+Columbia’s mail scanner opens confirmation links. The check-your-email page now accepts the 6-digit `{{ .Token }}` from the confirm-signup template, and `/auth/callback` still accepts the link. A repeated sign-up for a confirmed address stays on the sign-up page. An unconfirmed address offers Resend code and does not pretend a new account was opened. The two password fields must match before the request is sent. The template text lives in `docs/supabase-email-templates.md` because this session cannot edit the Supabase dashboard.
+
 ## 2026-12-05 — P4b sign-up, guide, and feedback
 The class checklist requires email confirmation, a return visit that still shows accepted judgments, a chatbot that can answer what Shannon is, help, and a feedback plan. This changes the P4a runbook, which told the owner to turn Confirm email off and to enter through anonymous try.
 

@@ -92,7 +92,6 @@ An empty screen says what is missing and the single next action. It does not apo
 | Review, no pending cards | The reader has decided, or nothing survived the check | Say which, and link to the register |
 | Register | Nothing has been accepted | Go save a source. Do not imply that rejections live here |
 | Ask | No accepted judgments, or no question yet | Say which. Do not answer from the open web |
-| Ledger | No calls yet | Say that saving a source is what writes the first row |
 | Inbox | No confirmation note | Link back to sign-up |
 
 Loading and failure are separate from empty. A panel that is still running says so. A page that failed says what to do next, in `role="alert"` or `role="status"`.
@@ -134,4 +133,4 @@ WCAG 2.2 AA is the floor.
 | Reviewing markup against interface rules | `web-design-guidelines`, file by file. |
 | An accessibility pass, including a rendered page | `accessibility`. A perfect automated score is not conformance. |
 | Landing, help, empty states, button labels | `writing-guidelines`, then apply the wording rules above. Sentence case stays. |
-| Save, review, register, chat, ledger | `build-for-good-ux`. Name the loading, empty, error, and success state before calling the screen done. |
+| Save, review, register, chat | `build-for-good-ux`. Name the loading, empty, error, and success state before calling the screen done. Spend and token counts stay in the server log. |
