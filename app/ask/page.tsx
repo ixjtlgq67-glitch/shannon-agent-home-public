@@ -6,9 +6,9 @@ export default function AskPage() {
     <div>
       <PublicHeader />
       <main id="main" className="mx-auto max-w-3xl px-4 py-10">
-        <h1 className="font-serif text-4xl">Ask Shannon</h1>
+        <h1 className="font-serif text-4xl">Ask a question</h1>
         <p className="mt-3 max-w-2xl text-ink-soft">
-          New here? Ask what Shannon is for, or how to save a page. If you have already kept a suggestion, you can ask about that too.
+          Ask what Shannon does, or how to save a page. If you have already accepted a conclusion, you can ask about that too.
         </p>
         <div className="mt-8">
           <AskShannon

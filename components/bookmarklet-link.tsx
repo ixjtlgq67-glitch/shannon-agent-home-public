@@ -14,7 +14,7 @@ export function BookmarkletLink({ href }: { href: string }) {
       href="#save-to-shannon"
       onClick={(event) => event.preventDefault()}
     >
-      Save to Shannon
+      Save this page
     </a>
   );
 }

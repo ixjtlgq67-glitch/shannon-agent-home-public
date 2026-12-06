@@ -1,14 +1,12 @@
 /** Synthetic source. It is not an article from a reader. */
-export const SAMPLE_TITLE = "Harbor Line workshop notes (synthetic)";
+export const SAMPLE_TITLE = "Try a sample article";
 
-export const SAMPLE_TEXT = `The fictional Harbor Line workshop asked facilitators to write a judgment before they saved a link.
+export const SAMPLE_TEXT = `A short night of sleep makes it harder to remember what you read the day before.
 
-A human review step sits before any judgment enters the register.
+People who slept seven hours recalled more of a word list than people who slept five.
 
-The imaginary pilot has not measured time savings.
+The study did not check whether those extra hours made anyone better at work.
 
-Facilitators who skipped the review later could not explain why a passage had mattered.
+One night in a lab is not the same as a month of ordinary life.
 
-The workshop budget covered facilitation, not software licenses, and nobody priced the cost of a wrong citation.
-
-Participants said the useful part was recovering the sentence they had trusted, not reopening the article.`;
+If you want to remember a page, sleep before you try to use it.`;

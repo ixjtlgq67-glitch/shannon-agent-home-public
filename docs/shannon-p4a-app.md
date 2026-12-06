@@ -1,6 +1,6 @@
 # Shannon
 
-Shannon is a register of human-accepted judgments. A signed-in reader saves a URL or pastes a passage. The source is frozen with paragraph locators. A small panel proposes judgments that quote the source exactly. Server code, not a model, checks each quotation. The reader accepts or rejects. Only an acceptance enters the register, and it is still there after sign-out.
+Shannon keeps conclusions a person has accepted. A signed-in reader saves a URL or pastes a passage, can highlight passages, and gets AI suggestions that quote the page exactly. The site checks each quotation. The reader accepts or rejects. Only an acceptance is kept in My saved conclusions, and it is still there after sign-out.
 
 This is the Part 4a prototype for Columbia TMGT PS5200, Team Shannon (Carlos del Rosario, Qi Liu, Guillermo Ravelo, Sneha Sudharsan, Tianyao Zhu). The final specification is the 26 October 2026 P3 assignment.
 
@@ -38,11 +38,11 @@ The dev server and `npm start` listen on port 43123 unless `PORT` is set.
 
 ### Demo path
 
-1. Open the site and choose Open a register. Confirm the email (the local inbox, when Supabase is unset), sign in, and save a source. Try the sample without an account is a separate demo. It is not the register.
-2. On Save, choose “Load the Harbor Line notes” (a synthetic source) and run the panel.
+1. Open the site and choose Create account. Confirm the email (the local inbox, when Supabase is unset), sign in, and save a page. Try a sample without an account is a separate demo. It is not saved to an account.
+2. On Save a page, choose Try a sample (a synthetic article about sleep and memory) and Get AI suggestions.
 3. You should see at most eight pending proposals. One fabricated quotation is dropped and recorded in the audit log, not shown as pending.
 4. Accept one. Reject another if you want; the optional line goes to the audit log.
-5. Sign out, sign in, and search the register for the exact quotation.
+5. Sign out, sign in, and search My saved conclusions for the exact quotation.
 
 Historian does not sit on the first run. Save a second source after an acceptance and Historian is seated.
 
@@ -110,4 +110,4 @@ If Replit or Vercel is blocked, the app is a standard Next.js server and can mov
 
 `npm test` checks the quotation validator, the Conductor’s call budget and dedupe, the accept/reject gate (including a local sign-up, panel, acceptance, new session, and search), prompt checksums, and that the migration enables row-level security.
 
-The Harbor Line notes used by the demo button and the tests are synthetic. Do not commit private article text.
+The sample article used by Try a sample and the tests is synthetic. Do not commit private article text.

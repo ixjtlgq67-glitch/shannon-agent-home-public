@@ -160,7 +160,7 @@ describe("public entry", () => {
     const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
     const help = readFileSync(new URL("../app/help/page.tsx", import.meta.url), "utf8");
     expect(page).toContain('href="/signup"');
-    expect(page).toContain("Open a register");
+    expect(page).toContain("Create account");
     expect(page).not.toContain("Start saving");
     expect(page).toContain('href="/help"');
     expect(page).toContain('href="/ask"');
@@ -181,7 +181,7 @@ describe("public entry", () => {
     const template = readFileSync(new URL("../docs/supabase-email-templates.md", import.meta.url), "utf8");
     expect(template).toContain("{{ .Token }}");
     expect(template).toContain("{{ .ConfirmationURL }}");
-    expect(help).toMatch(/Feedback/);
+    expect(help).toContain("Send feedback");
     expect(help).toContain("What is Shannon?");
   });
 });

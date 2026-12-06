@@ -16,18 +16,17 @@ export default async function UsesPage() {
   return (
     <div className="grid gap-8">
       <div>
-        <p className="text-xs uppercase tracking-[0.16em] text-brass">Declared uses</p>
-        <h1 className="mt-2 font-serif text-4xl">What the panel is for</h1>
+        <h1 className="font-serif text-4xl">What reviewers look for</h1>
         <p className="mt-3 max-w-2xl text-ink-soft">
-          Roles are the uses you declare, plus a standing Skeptic that never reads this page. Historian is seeded to wait until you have accepted a judgment. Taste is plain language you can edit. Nothing is fine-tuned.
+          AI reviewers read a page from the angles you write here. The Skeptic always pushes back and does not use this page. The Historian waits until you have accepted a conclusion. Edit the words. Nothing is trained on you.
         </p>
       </div>
       <ul className="grid gap-4">
         {uses.map((use) => {
           const kept = register.filter((entry) => entry.use_id === use.use_id);
           const suggestion = kept.length
-            ? `You have accepted ${kept.length} for this use. Latest judgment: ${kept[0].judgment}`
-            : "No accepted judgment for this use yet, so there is nothing to distill.";
+            ? `You have accepted ${kept.length} for this. Latest conclusion: ${kept[0].judgment}`
+            : "No accepted conclusion for this yet.";
           return (
             <li key={use.use_id} className="rounded-3xl border border-line bg-card p-5">
               <ActionForm action={saveDeclaredUse} className="grid gap-3">
@@ -35,24 +34,24 @@ export default async function UsesPage() {
                 <input type="hidden" name="mode" value="edit" />
                 <h2 className="font-serif text-2xl capitalize">{use.use_id}</h2>
                 <div className="grid gap-2">
-                  <Label htmlFor={`desc-${use.use_id}`}>What this use is asking</Label>
+                  <Label htmlFor={`desc-${use.use_id}`}>What to look for</Label>
                   <Textarea id={`desc-${use.use_id}`} name="description" defaultValue={use.description} required />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor={`taste-${use.use_id}`}>Taste, in your words</Label>
+                  <Label htmlFor={`taste-${use.use_id}`}>What to prefer</Label>
                   <Textarea id={`taste-${use.use_id}`} name="taste_profile" defaultValue={use.taste_profile} placeholder="Prefer concrete limits over sweeping claims." />
                 </div>
                 <p className="text-sm text-ink-soft">From your decisions: {suggestion}</p>
                 <label className="flex items-center gap-2 text-sm">
                   <input type="checkbox" name="enabled" defaultChecked={use.enabled} />
-                  Include this use when triage recommends it
+                  Include this when suggesting conclusions
                 </label>
                 <label className="flex items-center gap-2 text-sm">
                   <input type="checkbox" name="requires_history" defaultChecked={use.requires_history} />
-                  Run only after I have accepted history
+                  Use only after I have accepted a conclusion
                 </label>
                 <div>
-                  <SubmitButton pendingLabel="Saving…">Save this use</SubmitButton>
+                  <SubmitButton pendingLabel="Saving…">Save</SubmitButton>
                 </div>
               </ActionForm>
             </li>
@@ -60,28 +59,28 @@ export default async function UsesPage() {
         })}
       </ul>
       <section className="rounded-3xl border border-line bg-card p-5">
-        <h2 className="font-serif text-2xl">Add a use</h2>
+        <h2 className="font-serif text-2xl">Add what to look for</h2>
         <ActionForm action={saveDeclaredUse} className="mt-4 grid gap-3">
           <input type="hidden" name="mode" value="add" />
           <div className="grid gap-2">
-            <Label htmlFor="new-id">Id</Label>
+            <Label htmlFor="new-id">Short name</Label>
             <Input id="new-id" name="use_id" placeholder="teaching" required pattern="[a-z][a-z0-9-]{1,32}" />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="new-desc">Description</Label>
+            <Label htmlFor="new-desc">What to look for</Label>
             <Textarea id="new-desc" name="description" required placeholder="Prepare a session about human oversight." />
           </div>
           <input type="hidden" name="taste_profile" value="" />
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="enabled" defaultChecked />
-            Enabled
+            Include this when suggesting conclusions
           </label>
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" name="requires_history" />
-            Requires accepted history
+            Use only after I have accepted a conclusion
           </label>
           <div>
-            <SubmitButton pendingLabel="Adding…">Add use</SubmitButton>
+            <SubmitButton pendingLabel="Adding…">Add</SubmitButton>
           </div>
         </ActionForm>
       </section>

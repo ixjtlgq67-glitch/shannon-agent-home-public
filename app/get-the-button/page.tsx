@@ -22,9 +22,9 @@ export default async function GetTheButtonPage() {
     <div>
       <PublicHeader />
       <main id="main" className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="font-serif text-4xl">Get the save button</h1>
+      <h1 className="font-serif text-4xl">Chrome extension: save from any page</h1>
       <p className="mt-3 max-w-xl text-ink-soft">
-        You are on another site, the page is useful, you save it. One click. No pasting the address.
+        You are on another site. One click saves the page. You do not paste the address.
       </p>
 
       <section className="mt-8">
@@ -76,7 +76,7 @@ export default async function GetTheButtonPage() {
 
       <p className="mt-10">
         <Link className="underline" href={user ? "/app" : "/signup"}>
-          {user ? "Continue to your library" : "Open a register"}
+          {user ? "Back to Save a page" : "Create account"}
         </Link>
       </p>
       </main>

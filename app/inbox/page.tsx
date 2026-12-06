@@ -23,7 +23,7 @@ export default async function InboxPage() {
       </p>
       {mail.length === 0 ? (
         <p className="mt-8 text-sm">
-          Nothing here. <Link className="underline" href="/signup">Open a register</Link> first.
+          Nothing here. <Link className="underline" href="/signup">Create account</Link> first.
         </p>
       ) : (
         <ul className="mt-8 grid gap-4">

@@ -18,16 +18,15 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   return (
     <div className="grid gap-8">
       <div>
-        <p className="text-xs uppercase tracking-[0.16em] text-brass">Register</p>
-        <h1 className="mt-2 font-serif text-4xl">What you accepted</h1>
+        <h1 className="font-serif text-4xl">My saved conclusions</h1>
         <p className="mt-3 max-w-2xl text-ink-soft">
-          Search the judgment or the exact quotation. Rejections are not here. They stay in a private audit log.
+          Search a conclusion or the exact quotation. Rejections are not here. They stay private.
         </p>
       </div>
       <form className="grid gap-2" action="/app/register">
-        <Label htmlFor="q">Search your register</Label>
+        <Label htmlFor="q">Search my saved conclusions</Label>
         <div className="flex flex-wrap gap-2">
-          <Input id="q" name="q" defaultValue={q} placeholder="A phrase from a quotation or a judgment" className="max-w-xl" />
+          <Input id="q" name="q" defaultValue={q} placeholder="A phrase from a quotation or a conclusion" className="max-w-xl" />
           <button className="rounded-full bg-seal px-4 text-sm text-seal-ink" type="submit">
             Search
           </button>
@@ -37,9 +36,9 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
         <p className="text-sm text-ink-soft">
           {q.trim()
             ? `Nothing accepted matches “${q.trim()}”.`
-            : "The register is empty. Accept a pending proposal and it will be here after you sign out and back in."}{" "}
+            : "Nothing accepted yet. Accept a suggestion and it will be here after you sign out and sign in."}{" "}
           <Link className="underline" href="/app">
-            Save a source
+            Save a page
           </Link>
         </p>
       ) : (
@@ -50,7 +49,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
                 <Badge variant="moss">Accepted</Badge>
                 <Badge>{roleLabel(entry.role_id)}</Badge>
                 <span className="text-xs text-ink-soft">
-                  {entry.source_title} · paragraph {entry.paragraph_id}
+                  {entry.source_title} · passage {entry.paragraph_id.replace(/^p/, "")}
                 </span>
               </div>
               <h2 className="mt-4 font-serif text-2xl leading-snug">{entry.judgment}</h2>

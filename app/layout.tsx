@@ -9,8 +9,8 @@ const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
 const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader" });
 
 export const metadata: Metadata = {
-  title: "Shannon — judgments, not bookmarks",
-  description: "Shannon freezes a source, proposes judgments that quote it exactly, and keeps only what you accept.",
+  title: "Shannon — conclusions you chose, with the exact words",
+  description: "Save a page, get AI suggestions that quote it exactly, and keep only the conclusions you accept.",
 };
 
 export const dynamic = "force-dynamic";

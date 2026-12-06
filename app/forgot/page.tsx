@@ -7,8 +7,8 @@ import { requestPasswordReset } from "@/lib/actions";
 export default function ForgotPage() {
   return (
     <AuthFrame
-      title="Reset the password"
-      lede="Shannon sends a link to the email on the register. It does not say whether that address is already here."
+      title="Reset password"
+      lede="Shannon emails a link if this address has an account. The page does not say whether the address is already here."
       alternate={{ href: "/login", label: "Back to sign in" }}
     >
       <ActionForm action={requestPasswordReset} className="grid gap-4">

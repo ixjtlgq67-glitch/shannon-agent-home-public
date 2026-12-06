@@ -18,22 +18,20 @@ export default async function ProductLayout({ children }: { children: ReactNode 
   const localFallback = isSupabaseConfigured() && store.mode === "memory";
   const sample = user.anonymous || user.id === OPEN_USER_ID;
   const modeLabel = sample
-    ? "This is a sample library, not an account."
+    ? "This is a sample on this browser, not your account."
     : localFallback
-      ? "Anonymous sign-in did not start, so this sample stays on this machine."
+      ? "This sample stays on this machine."
       : store.mode === "supabase"
-        ? canned
-          ? "This library is private to your account. The panel is canned until OPENAI_API_KEY is set."
-          : "This library is private to your account. The panel is using live models."
+        ? "These pages are private to your account."
         : canned
-          ? "Demo mode. Canned agents and a local store on this machine."
-          : "OpenAI is connected. Accounts are still the local demo store.";
+          ? "Demo mode. Pages stay on this machine."
+          : "These pages stay on this machine.";
   const feedback = await listOwnFeedback(user.id);
   return (
     <Shell
       user={user}
       modeLabel={modeLabel}
-      notice={sample ? "Open a register to keep judgments under your name. This sample is not that register." : null}
+      notice={sample ? "Create an account to keep conclusions under your name. This sample is not saved to an account." : null}
       feedback={feedback}
       showSignOut
     >

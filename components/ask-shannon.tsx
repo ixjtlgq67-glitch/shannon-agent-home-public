@@ -98,7 +98,7 @@ export function AskShannon({
     <div className="grid gap-4">
       {turns.length === 0 ? (
         <>
-          <p className="text-sm text-ink-soft">Ask what Shannon is for, or how to save a page.</p>
+          <p className="text-sm text-ink-soft">Ask what Shannon does, or how to save a page.</p>
           {suggestions.length ? (
             <ul className="flex flex-wrap gap-2">
               {suggestions.map((suggestion) => (
@@ -167,7 +167,7 @@ export function AskShannon({
             disabled={pending}
             className="inline-flex min-h-11 items-center rounded-full bg-seal px-4 text-sm text-seal-ink disabled:opacity-60"
           >
-            {pending ? "Reading…" : "Ask Shannon"}
+            {pending ? "Reading…" : "Ask a question"}
           </button>
         </div>
       </form>
@@ -187,7 +187,7 @@ export function AskShannon({
         >
           <div className="mb-3 flex items-start justify-between gap-3">
             <h2 id={titleId} className="font-serif text-2xl">
-              Ask Shannon
+              Ask a question
             </h2>
             <button
               type="button"
@@ -211,7 +211,7 @@ export function AskShannon({
         aria-controls={open ? titleId : undefined}
         onClick={() => setOpen((value) => !value)}
       >
-        Ask Shannon
+        Ask a question
       </button>
     </div>
   );

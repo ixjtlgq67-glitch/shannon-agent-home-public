@@ -38,17 +38,17 @@ export function SaveForm({
     <div className="grid gap-6">
       {empty ? (
         <div className="grid gap-3">
-          <p className="text-ink-soft">Nothing has been frozen yet. Load the Harbor Line notes, highlight the paragraphs you care about, then run the panel.</p>
+          <p className="text-ink-soft">No page saved yet. Try a sample, highlight the passages you care about, then get AI suggestions.</p>
           <button type="button" className="inline-flex min-h-11 w-fit items-center rounded-full bg-seal px-4 text-sm text-seal-ink" onClick={loadSample}>
-            Load the Harbor Line notes
+            Try a sample
           </button>
         </div>
       ) : null}
       <ActionForm action={action} className="grid gap-4">
         <p className="text-sm text-ink-soft">
           {empty
-            ? "Or paste a passage. Highlight paragraphs if you want the panel to judge those. Leave them plain and the roles choose."
-            : "Save a page address. If the site will not give up its text, paste the passage and Shannon keeps the link."}
+            ? "Or paste your own text. Highlight passages if you want suggestions about those. Leave them plain and the reviewers choose."
+            : "Paste a web address. If the site will not give up its text, paste the words and Shannon keeps the link."}
         </p>
         <div className="grid gap-2">
           <Label htmlFor="title">Title you will search for later</Label>
@@ -73,8 +73,8 @@ export function SaveForm({
         </div>
         {paragraphs.length ? (
           <fieldset className="grid gap-2">
-            <legend className="text-sm text-ink">Highlight what matters</legend>
-            <p className="text-sm text-ink-soft">Click a paragraph to include it. Leave them all plain and the roles choose which sentences to judge.</p>
+            <legend className="text-sm text-ink">Highlight passages</legend>
+            <p className="text-sm text-ink-soft">Click a passage to include it. Leave them all plain and the AI reviewers choose which sentences to use.</p>
             <ul className="grid gap-2">
               {paragraphs.map((paragraph) => {
                 const on = live.includes(paragraph.id);
@@ -86,7 +86,7 @@ export function SaveForm({
                       onClick={() => toggle(paragraph.id)}
                       className={`w-full rounded-2xl border px-4 py-3 text-left ${on ? "border-ink bg-mark" : "border-line bg-paper"}`}
                     >
-                      <span className="text-xs text-ink-soft">Paragraph {paragraph.id}</span>
+                      <span className="text-xs text-ink-soft">Passage {paragraph.id.replace(/^p/, "")}</span>
                       <span className="mt-1 block font-quote text-lg leading-snug">{paragraph.text}</span>
                     </button>
                   </li>
@@ -99,10 +99,10 @@ export function SaveForm({
           </fieldset>
         ) : null}
         <div className="flex flex-wrap gap-3">
-          <SubmitButton pendingLabel="Freezing the source…">Save and run the panel</SubmitButton>
+          <SubmitButton pendingLabel="Getting suggestions…">Get AI suggestions</SubmitButton>
           {empty ? null : (
             <button type="button" className="inline-flex min-h-11 items-center rounded-full border border-line bg-card px-4 text-sm" onClick={loadSample}>
-              Load the Harbor Line notes
+              Try a sample
             </button>
           )}
         </div>

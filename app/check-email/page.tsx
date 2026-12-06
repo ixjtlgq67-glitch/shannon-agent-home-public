@@ -16,8 +16,8 @@ export default async function CheckEmailPage({ searchParams }: { searchParams: P
       title="Check your email"
       lede={
         reset
-          ? "If that address has a register, a message is waiting with a link to choose a new password."
-          : "Type the 6-digit code from the message. You can still open the link. A mail scanner can use the link up before you do. It cannot use the code."
+          ? "If that address has an account, a message is waiting with a link to choose a new password."
+          : "Type the 6-digit code from the email. You can also open the link. A mail scanner can open the link before you do. It cannot use the code."
       }
       alternate={{ href: "/login", label: "I already confirmed" }}
     >

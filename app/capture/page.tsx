@@ -70,7 +70,7 @@ export default function CapturePage() {
       {state === "saved" ? (
         <p className="mt-6">
           <Link className="rounded-full bg-seal px-4 py-2 text-sm text-seal-ink" href={reviewPath}>
-            View the review
+            See the suggestions
           </Link>
         </p>
       ) : null}

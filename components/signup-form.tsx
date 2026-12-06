@@ -30,7 +30,7 @@ export function SignUpForm({ demo }: { demo: boolean }) {
     <>
       <form action={action} onSubmit={onSubmit} className="grid gap-4">
         <div className="grid gap-2">
-          <Label htmlFor="name">Name that will sign decisions</Label>
+          <Label htmlFor="name">Your name</Label>
           <Input id="name" name="name" autoComplete="name" required minLength={2} placeholder="Qi Liu" />
         </div>
         <div className="grid gap-2">
@@ -70,7 +70,7 @@ export function SignUpForm({ demo }: { demo: boolean }) {
             {state.error}
           </p>
         ) : null}
-        <SubmitButton pendingLabel="Sending the note…">Create the register</SubmitButton>
+        <SubmitButton pendingLabel="Creating the account…">Create account</SubmitButton>
       </form>
       {state.code === "unconfirmed" ? (
         <form action={resendConfirmation} className="mt-4 grid gap-3">

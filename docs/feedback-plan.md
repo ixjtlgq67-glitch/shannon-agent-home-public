@@ -15,7 +15,7 @@ We will send the public address, ask them to use their own email, and stay nearb
 ## What we will ask them to do
 
 1. Open a register from the landing page and confirm the email.
-2. Load the Harbor Line notes, or paste a short passage they are willing to share, and run the panel.
+2. Try a sample, or paste a short passage they are willing to share, then get AI suggestions.
 3. Accept one judgment and reject one, with a line about why.
 4. Sign out, sign back in, and find the accepted judgment.
 5. Ask Shannon “What is Shannon?” and one question about the judgment they accepted.

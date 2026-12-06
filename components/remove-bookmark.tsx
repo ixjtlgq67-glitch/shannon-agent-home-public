@@ -7,7 +7,7 @@ export function RemoveBookmark({ action, sourceId }: { action: (formData: FormDa
     <form
       action={action}
       onSubmit={(event) => {
-        if (!window.confirm("Remove this site from your library? Judgments you already accepted stay in the register.")) {
+        if (!window.confirm("Remove this page from the list? Conclusions you already accepted stay in My saved conclusions.")) {
           event.preventDefault();
         }
       }}
