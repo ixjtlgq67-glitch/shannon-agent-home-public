@@ -16,7 +16,15 @@ type ViewTurn = {
   gaps?: string[];
 };
 
-export function AskShannon({ variant, initialTurns = [] }: { variant: "float" | "page"; initialTurns?: ViewTurn[] }) {
+export function AskShannon({
+  variant,
+  initialTurns = [],
+  suggestions = [],
+}: {
+  variant: "float" | "page";
+  initialTurns?: ViewTurn[];
+  suggestions?: string[];
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(variant === "page");
   const [turns, setTurns] = useState<ViewTurn[]>(initialTurns);
@@ -46,20 +54,19 @@ export function AskShannon({ variant, initialTurns = [] }: { variant: "float" | 
 
   if (variant === "float" && (pathname === "/ask" || pathname === "/app/chat")) return null;
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const text = question.trim();
-    if (text.length < 3 || pending) return;
+  async function send(text: string) {
+    const questionText = text.trim();
+    if (questionText.length < 3 || pending) return;
     setError("");
     setPending(true);
     setQuestion("");
-    const asked: ViewTurn = { id: `local_${Date.now()}`, role: "user", text };
+    const asked: ViewTurn = { id: `local_${Date.now()}`, role: "user", text: questionText };
     setTurns((current) => [...current, asked]);
     try {
       const response = await fetch("/api/guide", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question: text }),
+        body: JSON.stringify({ question: questionText }),
       });
       const body = (await response.json().catch(() => ({}))) as {
         answer?: string;
@@ -82,10 +89,32 @@ export function AskShannon({ variant, initialTurns = [] }: { variant: "float" | 
     }
   }
 
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void send(question);
+  }
+
   const conversation = (
     <div className="grid gap-4">
       {turns.length === 0 ? (
-        <p className="text-sm text-ink-soft">Ask what Shannon is, how sign-up works, or what you accepted. Product answers come from the guide. With no model key, the guide still answers.</p>
+        <>
+          <p className="text-sm text-ink-soft">Ask what Shannon is for, or how to save a page.</p>
+          {suggestions.length ? (
+            <ul className="flex flex-wrap gap-2">
+              {suggestions.map((suggestion) => (
+                <li key={suggestion}>
+                  <button
+                    type="button"
+                    className="inline-flex min-h-11 items-center rounded-full border border-line bg-card px-4 text-sm"
+                    onClick={() => void send(suggestion)}
+                  >
+                    {suggestion}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </>
       ) : (
         <ol className="grid max-h-[50vh] gap-3 overflow-y-auto">
           {turns.map((turn) => (

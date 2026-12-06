@@ -55,7 +55,7 @@ export default function HelpPage() {
           <section>
             <h2 className="font-serif text-2xl text-ink">Ask Shannon</h2>
             <p className="mt-2">
-              The Ask Shannon button is on every page, and the same conversation is at <Link className="underline" href="/ask">Ask Shannon</Link>. It answers questions about this site from a short guide, including “What is Shannon?”. If you are signed in and you ask about a judgment you accepted, the answer cites that register entry and does not search the open web. With no model key, the guide still answers.
+              The Ask Shannon button is on every page, and the same conversation is at <Link className="underline" href="/ask">Ask Shannon</Link>. It answers plain questions about this site, including “What is Shannon?”. If you are signed in and you ask about a suggestion you accepted, the answer uses that suggestion and does not search the open web.
             </p>
           </section>
           <section>

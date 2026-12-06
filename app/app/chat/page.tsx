@@ -13,7 +13,7 @@ export default async function ChatPage() {
       <div>
         <h1 className="font-serif text-4xl">Ask Shannon</h1>
         <p className="mt-3 max-w-2xl text-ink-soft">
-          Ask what Shannon is, or ask about a judgment you accepted. Product answers come from the guide. Register answers cite only what you kept, with the quotation attached. With no model key, the guide still answers.
+          Ask what Shannon is for, or ask about a suggestion you accepted. Answers about your own pages quote what you kept.
         </p>
       </div>
       <AskShannon variant="page" initialTurns={turns} />

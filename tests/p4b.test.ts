@@ -18,8 +18,14 @@ describe("platform guide", () => {
       const result = await answerGuide("what is Shannon?");
       expect(result.mode).toBe("canned");
       expect(result.degraded).toBe(false);
-      expect(result.answer.toLowerCase()).toMatch(/register/);
-      expect(result.answer.toLowerCase()).toMatch(/quot/);
+      expect(result.answer.toLowerCase()).toMatch(/quote/);
+      expect(result.answer.toLowerCase()).toMatch(/accept/);
+      expect(result.answer.toLowerCase()).not.toMatch(/bookmarklet|locator|password reset/);
+      const about = await answerGuide("tell me about yourself");
+      expect(about.answer).toContain("1.");
+      expect(about.answer.toLowerCase()).not.toMatch(/bookmarklet|locator/);
+      const steps = await answerGuide("How do I save a page?");
+      expect(steps.answer).toMatch(/^1\./);
     } finally {
       if (previous === undefined) delete process.env.OPENAI_API_KEY;
       else process.env.OPENAI_API_KEY = previous;
