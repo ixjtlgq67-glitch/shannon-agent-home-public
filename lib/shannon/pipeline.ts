@@ -2,7 +2,7 @@ import { randomBytes } from "crypto";
 import { ZodError } from "zod";
 import { isLiveModels, itemCallBudget, itemUsdBudget, roleTimeoutMs } from "@/lib/config";
 import type { ProductStore, CostEvent, ProposalRecord } from "@/lib/store/types";
-import { canAffordCall, deduplicate, dropMismatches, markExploration, panelStatus, planReview, prepareAgentContext } from "./core";
+import { assignHighlights, canAffordCall, deduplicate, dropMismatches, markExploration, panelStatus, planReview, prepareAgentContext } from "./core";
 import {
   coerceUrl,
   fetchPublicText,
@@ -84,6 +84,7 @@ export async function captureAndRun(args: {
   /** When the reader can already see the page, keep their text instead of fetching a blocked copy. */
   preferSuppliedText?: boolean;
   favicon?: string | null;
+  highlightedParagraphIds?: string[];
 }): Promise<CaptureResult> {
   const requestedUrl = args.url ? coerceUrl(args.url) : "";
   if (requestedUrl) {
@@ -193,11 +194,21 @@ export async function captureAndRun(args: {
       },
     ]);
   }
-  const runId = await runPanel({ userId: args.user.id, store: args.store, source });
+  const runId = await runPanel({
+    userId: args.user.id,
+    store: args.store,
+    source,
+    highlightedParagraphIds: args.highlightedParagraphIds,
+  });
   return { runId };
 }
 
-export async function runPanel(args: { userId: string; store: ProductStore; source: FrozenSource }): Promise<string> {
+export async function runPanel(args: {
+  userId: string;
+  store: ProductStore;
+  source: FrozenSource;
+  highlightedParagraphIds?: string[];
+}): Promise<string> {
   const store = args.store;
   const uses = (await store.listUses(args.userId)).filter((use) => use.enabled);
   const history = await store.acceptedHistory(args.userId);
@@ -277,7 +288,10 @@ export async function runPanel(args: { userId: string; store: ProductStore; sour
       declared_uses: uses.map((use) => ({ id: use.use_id, description: use.description, requires_history: use.requires_history })),
       remaining_calls: callBudget - callsUsed,
       has_accepted_history: history.length > 0,
-      task: "Propose a plan. Server code will enforce the Skeptic, the four-role cap, and the history gate.",
+      highlighted_paragraph_ids: (args.highlightedParagraphIds ?? []).filter((id) => args.source.paragraphs.some((paragraph) => paragraph.id === id)),
+      task: (args.highlightedParagraphIds ?? []).length
+        ? `Propose a plan. The reader highlighted paragraph ids ${(args.highlightedParagraphIds ?? []).join(", ")}. Server code assigns those paragraphs to the seated roles, at most two proposals each, and tells the reader if the call budget cannot cover every highlight. Server code will enforce the Skeptic, the four-role cap, and the history gate.`
+        : "Propose a plan. Server code will enforce the Skeptic, the four-role cap, and the history gate.",
     },
     fallback: () =>
       plan
@@ -329,8 +343,46 @@ export async function runPanel(args: { userId: string; store: ProductStore; sour
     calls_used: callsUsed,
   });
 
+  const known = new Set(args.source.paragraphs.map((paragraph) => paragraph.id));
+  const highlighted = (args.highlightedParagraphIds ?? []).filter((id) => known.has(id));
+  const highlightPlan = highlighted.length ? assignHighlights(highlighted, plan.roles) : null;
+  if (highlightPlan) {
+    const summary = highlightPlan.uncovered.length
+      ? `You highlighted ${highlighted.join(", ")}. The call budget covered ${highlightPlan.covered.join(", ")}. It could not cover ${highlightPlan.uncovered.join(", ")}.`
+      : `You highlighted ${highlighted.join(", ")}.`;
+    await store.insertAudit([
+      {
+        id: nid("aud"),
+        user_id: args.userId,
+        run_id: runId,
+        kind: "budget",
+        summary,
+        proposal_id: null,
+        created_at: new Date().toISOString(),
+      },
+    ]);
+  }
+
   const priorNonSkeptic = await store.countNonSkeptic(args.userId);
-  const outcomes = await Promise.all(plan.roles.map((roleId) => runRole({ roleId, uses, history, source: args.source, store, costs, live, userId: args.userId, runId, callBudget, usdBudget, callsUsedRef: () => callsUsed })));
+  const outcomes = await Promise.all(
+    plan.roles.map((roleId) =>
+      runRole({
+        roleId,
+        uses,
+        history,
+        source: args.source,
+        store,
+        costs,
+        live,
+        userId: args.userId,
+        runId,
+        callBudget,
+        usdBudget,
+        callsUsedRef: () => callsUsed,
+        focusParagraphIds: highlightPlan?.byRole[roleId],
+      }),
+    ),
+  );
   callsUsed += outcomes.filter((outcome) => outcome.calls).length;
 
   const failed = outcomes.filter((outcome) => !outcome.ok);
@@ -350,6 +402,7 @@ export async function runPanel(args: { userId: string; store: ProductStore; sour
       usdBudget,
       callsUsedRef: () => callsUsed,
       retryOf: outcome.costId,
+      focusParagraphIds: highlightPlan?.byRole[outcome.roleId],
     });
     callsUsed += retry.calls;
     const index = outcomes.findIndex((item) => item.roleId === outcome.roleId);
@@ -571,7 +624,17 @@ async function runRole(args: {
   usdBudget: number;
   callsUsedRef: () => number;
   retryOf?: string | null;
+  focusParagraphIds?: string[];
 }): Promise<{ roleId: string; ok: boolean; reason?: string; batch?: unknown; modelId?: string; promptVersion?: string; calls: number; costId: string | null }> {
+  if (args.focusParagraphIds && args.focusParagraphIds.length === 0) {
+    return {
+      roleId: args.roleId,
+      ok: true,
+      batch: { proposals: [], limitations: ["No highlighted paragraph was assigned to this role."] },
+      calls: 0,
+      costId: null,
+    };
+  }
   const live = args.live;
   const reserve = live ? reserveUsd(process.env.SHANNON_MODEL || "gpt-4.1-mini") : 0.00001;
   if (args.callsUsedRef() >= args.callBudget || !canAffordCall(spentUsd(args.costs), args.usdBudget, reserve)) {
@@ -585,7 +648,9 @@ async function runRole(args: {
   const basePayload: Record<string, unknown> = {
     source: args.source,
     accepted_history: args.history,
-    task: "Return at most two proposals. Each quote must be an exact substring of one frozen paragraph, and paragraph_id must be that paragraph's id.",
+    task: args.focusParagraphIds?.length
+      ? `The reader highlighted these paragraph ids: ${args.focusParagraphIds.join(", ")}. Return one proposal for each of those paragraphs, and no others. At most two proposals. Each quote must be an exact substring of that paragraph, and paragraph_id must be that paragraph's id.`
+      : "Return at most two proposals. Each quote must be an exact substring of one frozen paragraph, and paragraph_id must be that paragraph's id.",
     runtime_provenance: { model_id: modelId, prompt_version: promptVersion, role_id: args.roleId },
   };
   if (agentId === "role" && use) {
@@ -622,6 +687,7 @@ async function runRole(args: {
         useId,
         history: args.history,
         poison: args.roleId === "skeptic" && !args.retryOf,
+        focusParagraphIds: args.focusParagraphIds,
       });
     } else {
       const { runStructured } = await import("./live-agents");

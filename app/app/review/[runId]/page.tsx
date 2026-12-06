@@ -30,6 +30,9 @@ export default async function ReviewPage({
   const pending = proposals.filter((proposal) => proposal.status === "pending");
   const decided = proposals.filter((proposal) => proposal.status === "accepted" || proposal.status === "rejected");
   const paragraphs = new Map(source.paragraphs.map((paragraph) => [paragraph.id, paragraph.text]));
+  const highlightNote = audit.find((entry) => entry.kind === "budget" && entry.summary.startsWith("You highlighted"));
+  const highlighted = new Set(highlightNote ? [...highlightNote.summary.matchAll(/\bp\d+\b/g)].map((match) => match[0]) : []);
+  const budgetNote = highlightNote?.summary.includes("could not cover") ? highlightNote.summary : "";
 
   return (
     <div className="grid gap-8">
@@ -58,6 +61,11 @@ export default async function ReviewPage({
           Rejected. The note is in the audit log, not the register.
         </p>
       ) : null}
+      {budgetNote ? (
+        <p className="rounded-2xl border border-line bg-card px-4 py-3 text-sm" role="status">
+          {budgetNote}
+        </p>
+      ) : null}
 
       {pending.length === 0 ? (
         <p className="text-sm text-ink-soft">
@@ -74,6 +82,7 @@ export default async function ReviewPage({
                 <Badge>{roleLabel(proposal.role_id)}</Badge>
                 {proposal.exploration ? <Badge variant="seal">Exploration</Badge> : null}
                 <span className="text-xs text-ink-soft">Paragraph {proposal.paragraph_id}</span>
+                {highlighted.has(proposal.paragraph_id) ? <span className="text-xs text-ink-soft">You highlighted this</span> : null}
               </div>
               <h2 className="mt-4 font-serif text-2xl leading-snug">{proposal.judgment}</h2>
               <div className="mt-4 rounded-2xl bg-paper px-4 py-3">

@@ -72,6 +72,26 @@ export function planReview(args: {
   };
 }
 
+/**
+ * Each seated role can quote at most two paragraphs. Extra highlights stay uncovered
+ * so the reader can be told the call budget ran out.
+ */
+export function assignHighlights(
+  paragraphIds: string[],
+  roleIds: string[],
+): { byRole: Record<string, string[]>; covered: string[]; uncovered: string[] } {
+  const byRole: Record<string, string[]> = {};
+  for (const roleId of roleIds) byRole[roleId] = [];
+  if (!roleIds.length) return { byRole, covered: [], uncovered: [...paragraphIds] };
+  const covered = paragraphIds.slice(0, roleIds.length * 2);
+  const uncovered = paragraphIds.slice(covered.length);
+  covered.forEach((paragraphId, index) => {
+    const roleId = roleIds[index % roleIds.length];
+    byRole[roleId].push(paragraphId);
+  });
+  return { byRole, covered, uncovered };
+}
+
 export function proposalProblem(
   proposal: Proposal,
   source: FrozenSource,

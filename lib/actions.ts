@@ -227,12 +227,18 @@ export async function saveSource(_prev: FormState, formData: FormData): Promise<
   await store.ensureProfile(gate.user);
   let runId = "";
   try {
+    const highlightedParagraphIds = formData
+      .getAll("paragraph")
+      .map((value) => String(value))
+      .filter((id) => /^p\d+$/.test(id));
     const result = await captureAndRun({
       user: gate.user,
       store,
       title: String(formData.get("title") ?? ""),
       url: String(formData.get("url") ?? "").trim() || null,
       text: String(formData.get("text") ?? ""),
+      highlightedParagraphIds,
+      preferSuppliedText: highlightedParagraphIds.length > 0,
     });
     if ("error" in result) return { error: result.error };
     runId = result.runId;

@@ -48,7 +48,7 @@ export async function POST(request: Request) {
   if (!user) {
     return Response.json({ ok: false, code: "unauthorized" }, { status: 401 });
   }
-  let body: { url?: string; title?: string; text?: string; favicon?: string };
+  let body: { url?: string; title?: string; text?: string; favicon?: string; paragraphs?: string[] };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -59,14 +59,18 @@ export async function POST(request: Request) {
   const title = String(body.title ?? "").trim();
   if (!url) return Response.json({ ok: false, code: "bad-request" }, { status: 400 });
   try {
+    const highlightedParagraphIds = Array.isArray(body.paragraphs)
+      ? body.paragraphs.map((id) => String(id)).filter((id) => /^p\d+$/.test(id))
+      : [];
     const result = await captureAndRun({
       user,
       store,
       title,
       url,
       text,
-      preferSuppliedText: text.trim().length >= 40,
+      preferSuppliedText: text.trim().length >= 40 || highlightedParagraphIds.length > 0,
       favicon: body.favicon ? String(body.favicon) : null,
+      highlightedParagraphIds,
     });
     if ("error" in result) {
       return Response.json({ ok: false, code: codeFor(result.error), message: result.error }, { status: 422 });

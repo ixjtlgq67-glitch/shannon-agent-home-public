@@ -9,9 +9,11 @@ import { DEMO_MODEL_ID } from "./pricing";
  */
 export const SHANNON_GROUNDING = `Shannon is for someone who saves what they read and later cannot remember why it mattered. It is an AI bookmark. It turns a page into a conclusion you can trust, because every suggestion has to quote the source word for word. The site checks that quote. You accept the suggestion or set it aside. Only what you accept is kept, and it is still there after you leave and come back.
 
+Why judgments, not bookmarks: a bookmark forgets why you saved the page. A search tool is not a record of what you decided. The value shows up later. You ask what you concluded, and Shannon answers from the judgments you accepted, each with its exact quotation, even when those quotations come from many saved articles.
+
 How it works:
 1. Save a web page, or paste a passage. The Harbor Line notes are a short sample you can load without bringing your own article. Trying that sample without an account does not create an account.
-2. Shannon suggests a short conclusion. The suggestion must use the page's own words. The site compares the quote to what you saved and hides a suggestion that does not match.
+2. You can highlight the paragraphs you want judged. If you highlight some, each role proposes judgments on those paragraphs. If you highlight none, the roles choose. The suggestion must use the page's own words. The site compares the quote to what you saved and hides a suggestion that does not match. If you highlight more paragraphs than the panel can cover, Shannon says which ones it left.
 3. You accept it or set it aside. What you accept is yours to search later. What you set aside is not shown with the things you kept.
 
 To start an account, use your name, email, and a password you type twice. Shannon emails a 6-digit code. Type it on the check-your-email page. The link in that message also works, unless something else opens the link first.
@@ -47,7 +49,13 @@ const ACCOUNT =
   "Open an account with your name, email, and a password you type twice. Shannon emails a 6-digit code. Type that code on the check-your-email page. The link in the same message works too, unless something else opens it first.";
 
 const HOW =
-  "After you save a page, I suggest a short conclusion that has to quote the page word for word. The site checks that quote before you see it. You accept the suggestion or set it aside. Only what you accept is kept.";
+  "After you save a page, you can highlight the paragraphs that matter. I suggest a short conclusion that quotes those words exactly, and the site checks the quote. If you highlight nothing, I choose the passages. You accept the suggestion or set it aside. Only what you accept is kept.";
+
+const WHY =
+  "A bookmark forgets why you saved the page. A search tool is not a record of what you decided. Weeks later you can ask what you concluded, and I answer from the judgments you accepted, with the exact quotation from each article.";
+
+const HIGHLIGHT =
+  "1. Paste a passage, or load the Harbor Line notes.\n2. Click the paragraphs you want judged. Leave them plain if you want the roles to choose.\n3. Run the panel. Each suggestion quotes a paragraph you highlighted. If there are more highlights than the panel can cover, the review screen says which ones were left.";
 
 const EXTENSION =
   "1. Sign in.\n2. Open Get the save button and copy the save token from Settings into the browser button.\n3. On the page you are reading, choose Save to Shannon.";
@@ -65,6 +73,7 @@ export function cannedGuide(question: string): string {
   if (/tell me about yourself|who are you|what are you|what is this|what's this|what(?:'s| is) shannon|who is shannon|what does shannon/.test(q) || q.trim() === "shannon") {
     return ABOUT;
   }
+  if (/highlight/.test(q)) return HIGHLIGHT;
   if (/private|privacy|my data|who can see/.test(q)) return PRIVACY;
   if (/how do i save|save a page|save the page|extension|bookmark|save token|save button/.test(q)) {
     return /extension|bookmark|save token|save button/.test(q) ? EXTENSION : SAVE;
@@ -73,6 +82,7 @@ export function cannedGuide(question: string): string {
     return "Sign out is in the header, next to your name. Come back later with the same email. What you accepted is still there.";
   }
   if (/sign ?up|sign ?in|password|confirm|verification|inbox|email/.test(q)) return ACCOUNT;
+  if (/\bwhy\b/.test(q)) return WHY;
   if (/how does (it|this|shannon) work|suggestion|judgment|quot/.test(q)) return HOW;
   if (/feedback|survey/.test(q)) return FEEDBACK;
   if (/\b(i|my|me)\b/.test(q) && /\b(accept|kept|saved)\b/.test(q)) return MINE;
@@ -86,7 +96,7 @@ export function prefersGuide(question: string, registerCount: number): boolean {
   const aboutMine = /\b(i|my|me)\b/.test(q) && /\b(accept|register|judgment|quote|saved|kept)\b/.test(q);
   if (aboutMine && registerCount > 0) return false;
   if (registerCount === 0) return true;
-  return /shannon|who are you|what are you|about yourself|what is this|what's this|sign ?up|sign ?in|sign ?out|log ?out|password|confirm|email|help|extension|bookmark|feedback|private|privacy|how do|how does|suggestion|quotation|quote|cost|harbor/.test(
+  return /shannon|who are you|what are you|about yourself|what is this|what's this|sign ?up|sign ?in|sign ?out|log ?out|password|confirm|email|help|extension|bookmark|feedback|private|privacy|how do|how does|suggestion|quotation|quote|cost|harbor|highlight|\bwhy\b/.test(
     q,
   );
 }

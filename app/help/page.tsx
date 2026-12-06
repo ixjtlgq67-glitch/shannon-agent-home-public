@@ -38,6 +38,12 @@ export default function HelpPage() {
             </ol>
           </section>
           <section>
+            <h2 className="font-serif text-2xl text-ink">Highlight what matters</h2>
+            <p className="mt-2">
+              After you paste a passage, or load the Harbor Line notes, each paragraph is listed. Click one or more. Enter or Space works too. Shannon then asks each role to judge those paragraphs, and the quote has to come from the paragraph you highlighted. Leave them all plain and the roles choose. If you highlight more than the panel can cover, the review screen says which paragraphs it had to leave.
+            </p>
+          </section>
+          <section>
             <h2 className="font-serif text-2xl text-ink">Save a page and run the panel</h2>
             <p className="mt-2">
               On Save, load the Harbor Line notes if you want a fictional example, or paste a passage of your own. Save and run the panel. You should see pending judgments, each glued to a quotation. One fabricated quotation is dropped and recorded in the audit log. It is not shown as pending.

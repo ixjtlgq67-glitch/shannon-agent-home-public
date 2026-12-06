@@ -11,7 +11,7 @@ export default function HomePage() {
           <div>
             <h1 className="font-serif text-5xl leading-[1.05] tracking-tight md:text-6xl">The problem was never saving the link.</h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-soft">
-              It is recovering the reasoning when the deadline arrives. Shannon freezes what you saved, asks a small panel for judgments that quote the source exactly, and writes into your register only what you accept.
+              You get a conclusion you chose, tied to the exact words on the page. Only what you accept is kept, and you can ask for it back later.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link href="/signup" className="inline-flex min-h-11 items-center rounded-full bg-seal px-5 text-seal-ink">
@@ -42,6 +42,18 @@ export default function HomePage() {
             </p>
             <p className="mt-5 text-xs text-ink-soft">A specimen, not your register. Your judgments appear only after you accept them.</p>
           </article>
+        </section>
+
+        <section className="mx-auto max-w-5xl px-4 pb-16">
+          <h2 className="font-serif text-3xl">Why keep judgments, not bookmarks?</h2>
+          <ul className="mt-6 max-w-2xl list-disc space-y-3 pl-5 text-ink-soft">
+            <li>A bookmark forgets why you saved it.</li>
+            <li>A search tool is not a record of what you decided.</li>
+            <li>The value shows up later, when you ask a question and the answer comes from judgments you accepted, each with its exact quotation.</li>
+          </ul>
+          <p className="mt-6 max-w-2xl leading-relaxed text-ink-soft">
+            Weeks later you ask, “What did I conclude about time savings?” Shannon answers from the judgments you accepted, and it quotes the passages across the articles you saved.
+          </p>
         </section>
 
         <div className="rule" />
