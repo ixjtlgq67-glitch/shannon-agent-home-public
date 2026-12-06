@@ -34,6 +34,14 @@ export function normalizeSignupCode(value: string): string {
   return value.replace(/\D/g, "").slice(0, 6);
 }
 
+/** Anonymous guests and in-progress email changes use the change-email code. */
+export function confirmationOtpType(user: {
+  is_anonymous?: boolean | null;
+  new_email?: string | null;
+} | null | undefined): "email_change" | "signup" {
+  return user?.is_anonymous || user?.new_email ? "email_change" : "signup";
+}
+
 export function friendlyOtpError(message: string): string {
   if (/already (been )?confirmed|already registered/i.test(message)) {
     return "This email is already confirmed. Sign in.";
