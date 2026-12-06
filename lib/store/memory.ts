@@ -37,6 +37,7 @@ type MailRow = {
   body: string;
   token: string;
   kind: "confirm" | "reset";
+  code?: string;
   created_at: string;
 };
 
@@ -84,6 +85,10 @@ function emptyDb(): Database {
 
 function newId(prefix: string): string {
   return `${prefix}_${randomBytes(8).toString("hex")}`;
+}
+
+function sixDigit(): string {
+  return String(randomBytes(4).readUInt32BE(0) % 1_000_000).padStart(6, "0");
 }
 
 function hashPassword(password: string): string {
@@ -265,18 +270,23 @@ export class MemoryStore implements ProductStore {
     }).then(({ userId, sessionId }) => ({ userId, sessionId }));
   }
 
-  beginSignUp(input: { email: string; password: string; displayName: string }): Promise<{ userId: string }> {
+  beginSignUp(input: {
+    email: string;
+    password: string;
+    displayName: string;
+  }): Promise<{ status: "created" | "confirmed" | "unconfirmed"; userId: string }> {
     const email = input.email.trim().toLowerCase();
     const displayName = input.displayName.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Enter a real email address.");
     if (displayName.length < 2) throw new Error("A named reader has to sign the register. Add your name.");
     if (input.password.length < 8) throw new Error("Use a password of at least 8 characters.");
     return this.transaction(() => {
-      if (this.db.users.some((user) => user.email === email)) {
-        throw new Error("That email already has a register. Sign in instead.");
-      }
+      const existing = this.db.users.find((user) => user.email === email);
+      if (existing?.email_verified_at) return { status: "confirmed" as const, userId: existing.id };
+      if (existing) return { status: "unconfirmed" as const, userId: existing.id };
       const userId = newId("usr");
       const token = randomBytes(24).toString("hex");
+      const code = sixDigit();
       const now = new Date().toISOString();
       this.db.users.push({
         id: userId,
@@ -293,12 +303,64 @@ export class MemoryStore implements ProductStore {
         user_id: userId,
         to: email,
         subject: "Confirm your Shannon register",
-        body: `${displayName}, open the confirmation link to enter the library. The judgments you accept stay after you sign out.`,
+        body: `${displayName}, your confirmation code is ${code}. You can also open the link. The code is the one a mail scanner cannot use up.`,
         token,
+        code,
         kind: "confirm",
         created_at: now,
       });
-      return { userId };
+      return { status: "created" as const, userId };
+    });
+  }
+
+  resendConfirmCode(email: string): Promise<boolean> {
+    const normalized = email.trim().toLowerCase();
+    return this.transaction(() => {
+      const user = this.db.users.find((item) => item.email === normalized);
+      if (!user || user.email_verified_at) return false;
+      const code = sixDigit();
+      const token = randomBytes(24).toString("hex");
+      this.db.mailbox.push({
+        id: newId("mail"),
+        user_id: user.id,
+        to: user.email,
+        subject: "Your new Shannon confirmation code",
+        body: `${user.display_name}, your new confirmation code is ${code}. The previous code no longer works.`,
+        token,
+        code,
+        kind: "confirm",
+        created_at: new Date().toISOString(),
+      });
+      for (const mail of this.db.mailbox) {
+        if (mail.user_id === user.id && mail.kind === "confirm" && mail.code && mail.code !== code) mail.code = "";
+      }
+      return true;
+    });
+  }
+
+  confirmCode(email: string, code: string): Promise<{ sessionId: string; userId: string }> {
+    const normalized = email.trim().toLowerCase();
+    const digits = code.replace(/\D/g, "");
+    if (!/^\d{6}$/.test(digits)) throw new Error("Enter the 6-digit code from the email.");
+    return this.transaction(() => {
+      const user = this.db.users.find((item) => item.email === normalized);
+      if (!user) throw new Error("That code does not match. Check the email and try again.");
+      if (user.email_verified_at) throw new Error("This email is already confirmed. Sign in.");
+      const mail = [...this.db.mailbox].reverse().find((item) => item.user_id === user.id && item.kind === "confirm" && item.code === digits);
+      if (!mail) throw new Error("That code does not match. Check the email and try again.");
+      const age = Date.now() - Date.parse(mail.created_at);
+      if (!Number.isFinite(age) || age > 60 * 60 * 1000) {
+        throw new Error("That code has expired. Resend the code and use the new one.");
+      }
+      user.email_verified_at = new Date().toISOString();
+      mail.code = "";
+      const sessionId = randomBytes(24).toString("hex");
+      this.db.sessions.push({
+        id: sessionId,
+        user_id: user.id,
+        expires_at: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+      });
+      return { sessionId, userId: user.id };
     });
   }
 

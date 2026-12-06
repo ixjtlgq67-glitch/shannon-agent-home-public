@@ -13,8 +13,9 @@ import { getMemoryStore } from "@/lib/store/memory";
 import { getStore } from "@/lib/store";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { DeclaredUse } from "@/lib/shannon/types";
+import { classifySignUp, friendlyOtpError, normalizeSignupCode, passwordsMatch } from "@/lib/signup-account";
 
-export type FormState = { error: string; ok?: string };
+export type FormState = { error: string; ok?: string; code?: "exists" | "unconfirmed" | "mismatch" };
 
 async function go(path: string): Promise<never> {
   redirect(joinOrigin(publicOrigin(await headers()), path));
@@ -31,10 +32,19 @@ async function rememberSignupEmail(email: string) {
   jar.set(signupEmailCookieName(), email.trim(), cookieOptions(60 * 60));
 }
 
+function passwordGate(password: string, confirm: string): FormState | null {
+  if (!passwordsMatch(password, confirm)) return { error: "Those passwords do not match.", code: "mismatch" };
+  if (password.length < 8) return { error: "Use a password of at least 8 characters." };
+  return null;
+}
+
 export async function signUp(_prev: FormState, formData: FormData): Promise<FormState> {
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
   const displayName = String(formData.get("name") ?? "");
+  const mismatch = passwordGate(password, confirm);
+  if (mismatch) return mismatch;
   let nextPath = "/check-email";
   try {
     if (isSupabaseConfigured()) {
@@ -47,13 +57,12 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
           password,
           data: { display_name: displayName.trim() },
         });
-        if (error) return { error: error.message };
-        if (!data.user?.email_confirmed_at) {
-          await rememberSignupEmail(email);
-          nextPath = "/check-email";
-        } else {
-          nextPath = "/app";
+        if (error) {
+          if (/already registered|already exists|already been registered/i.test(error.message)) return { error: "", code: "exists" };
+          return { error: error.message };
         }
+        await rememberSignupEmail(email);
+        nextPath = data.user?.email_confirmed_at ? "/app" : "/check-email";
       } else {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
@@ -64,20 +73,21 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
           },
         });
         if (error) return { error: error.message };
-        if (!data.session) {
-          await rememberSignupEmail(email);
-          nextPath = "/check-email";
-        } else {
-          nextPath = "/app";
-        }
+        const account = classifySignUp(data.user);
+        if (account === "confirmed") return { error: "", code: "exists" };
+        await rememberSignupEmail(email);
+        if (account === "unconfirmed") return { error: "", code: "unconfirmed" };
+        nextPath = data.session ? "/app" : "/check-email";
       }
     } else {
       if (displayName.trim().length < 2) return { error: "A named reader has to sign the register. Add your name." };
-      const { userId } = await getMemoryStore().beginSignUp({ email, password, displayName });
-      const jar = await cookies();
-      jar.set(pendingCookieName(), userId, cookieOptions(60 * 60));
-      jar.delete(sessionCookieName());
+      const started = await getMemoryStore().beginSignUp({ email, password, displayName });
+      if (started.status === "confirmed") return { error: "", code: "exists" };
       await rememberSignupEmail(email);
+      if (started.status === "unconfirmed") return { error: "", code: "unconfirmed" };
+      const jar = await cookies();
+      jar.set(pendingCookieName(), started.userId, cookieOptions(60 * 60));
+      jar.delete(sessionCookieName());
       nextPath = "/check-email";
     }
   } catch (error) {
@@ -86,10 +96,36 @@ export async function signUp(_prev: FormState, formData: FormData): Promise<Form
   return go(nextPath);
 }
 
+export async function verifySignupCode(_prev: FormState, formData: FormData): Promise<FormState> {
+  const email = String(formData.get("email") ?? "").trim();
+  const code = normalizeSignupCode(String(formData.get("code") ?? ""));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter the email you used to open the register." };
+  if (!/^\d{6}$/.test(code)) return { error: "Enter the 6-digit code from the email." };
+  try {
+    if (isSupabaseConfigured()) {
+      const supabase = await createSupabaseServerClient();
+      const signup = await supabase.auth.verifyOtp({ email, token: code, type: "signup" });
+      if (signup.error) {
+        const fallback = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
+        if (fallback.error) return { error: friendlyOtpError(signup.error.message) };
+      }
+    } else {
+      const { sessionId } = await getMemoryStore().confirmCode(email, code);
+      const jar = await cookies();
+      jar.set(sessionCookieName(), sessionId, cookieOptions(60 * 60 * 24 * 14));
+      jar.delete(pendingCookieName());
+    }
+  } catch (error) {
+    return { error: error instanceof Error ? friendlyOtpError(error.message) : "That code could not be checked. Resend the code and try again." };
+  }
+  return go("/app");
+}
+
 export async function resendConfirmation(): Promise<void> {
   const jar = await cookies();
   const email = jar.get(signupEmailCookieName())?.value ?? "";
-  if (isSupabaseConfigured() && email) {
+  if (!email) return go("/signup");
+  if (isSupabaseConfigured()) {
     const supabase = await createSupabaseServerClient();
     const origin = publicOrigin(await headers());
     await supabase.auth.resend({
@@ -97,6 +133,8 @@ export async function resendConfirmation(): Promise<void> {
       email,
       options: { emailRedirectTo: `${origin}/auth/callback` },
     });
+  } else {
+    await getMemoryStore().resendConfirmCode(email);
   }
   return go("/check-email?sent=again");
 }

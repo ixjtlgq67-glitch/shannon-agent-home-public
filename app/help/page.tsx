@@ -18,11 +18,16 @@ export default function HelpPage() {
             <h2 className="font-serif text-2xl text-ink">Open a register</h2>
             <ol className="mt-2 list-decimal space-y-2 pl-5">
               <li>
-                From the landing page, choose <Link className="underline" href="/signup">Open a register</Link>. Add the name that will sign your decisions, an email, and a password of at least 8 characters.
+                From the landing page, choose <Link className="underline" href="/signup">Open a register</Link>. Add the name that will sign your decisions, an email, and a password of at least 8 characters. Type the password again. The two fields have to match.
               </li>
-              <li>Check that inbox for the confirmation message. Open the link. It returns you to this site, signed in.</li>
               <li>
-                If you do not see the message, use Send the email again on the check-your-email screen. In demo mode, with no Supabase project, open the <Link className="underline" href="/inbox">local inbox</Link> instead.
+                Check that inbox. On the check-your-email page, type the 6-digit confirmation code. The link in the same message still signs you in, unless a mail scanner opened it first. The code cannot be used up that way.
+              </li>
+              <li>
+                If you do not see the message, use Resend code. In demo mode, with no Supabase project, open the <Link className="underline" href="/inbox">local inbox</Link> and read the code there.
+              </li>
+              <li>
+                If the email already has an account, the sign-up page says so and stays there. Sign in, or reset the password. If that account is still waiting on a code, use Resend code.
               </li>
               <li>
                 Sign out from the header when you are done. <Link className="underline" href="/login">Sign in</Link> later with the same email and password. The register is unchanged.

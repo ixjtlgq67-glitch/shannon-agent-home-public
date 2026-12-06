@@ -83,7 +83,7 @@ Cost estimates use the versioned table in `lib/shannon/pricing.ts` (`openai-publ
 4. Authentication → URL configuration:
    - Site URL: `https://shannon-agent-home-public.vercel.app` for the class site, or `http://127.0.0.1:43123` locally.
    - Redirect URLs: `http://127.0.0.1:43123/auth/callback`, `http://localhost:43123/auth/callback`, `https://shannon-agent-home-public.vercel.app/auth/callback`, and `https://*.vercel.app/auth/callback` if preview deploys should confirm too.
-5. Authentication → Emails: leave the confirm-signup and reset-password templates on `{{ .ConfirmationURL }}`. Supabase’s built-in SMTP only delivers to members of the Supabase organization. Classmates outside that organization need custom SMTP (for example Resend) under Authentication → Emails. Do not treat the default mailer as enough for a public sign-up.
+5. Authentication → Emails → Confirm signup: paste the template in `docs/supabase-email-templates.md`. It shows `{{ .Token }}` (the 6-digit code, which is Supabase’s default OTP length) and `{{ .ConfirmationURL }}`. The reset-password template can stay on `{{ .ConfirmationURL }}`. Supabase’s built-in SMTP only delivers to members of the Supabase organization. Classmates outside that organization need custom SMTP under Authentication → Emails.
 6. Project Settings → API: copy the project URL, the anon key, and the service role key into `.env.local` or the host’s secret store.
 
 Row-level security limits every product table to `auth.uid()`. Register inserts go through `decide_proposal`, which checks that the quotation is still inside the frozen paragraph. The server reads identity from `supabase.auth.getUser()`, not from a user id sent by the browser.
