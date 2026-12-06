@@ -7,7 +7,7 @@ import { isSupabaseConfigured, joinOrigin, publicOrigin } from "@/lib/config";
 import { cookieOptions, getCurrentUser, pendingCookieName, sessionCookieName, signupEmailCookieName } from "@/lib/auth";
 import { isAuthUserId } from "@/lib/feedback";
 import { buildAnswer } from "@/lib/shannon/ask";
-import { captureAndRun } from "@/lib/shannon/pipeline";
+import { captureAndRun, runPanel } from "@/lib/shannon/pipeline";
 import { OPEN_SESSION_ID } from "@/lib/open";
 import { getMemoryStore } from "@/lib/store/memory";
 import { getStore } from "@/lib/store";
@@ -286,9 +286,33 @@ export async function decideProposal(_prev: FormState, formData: FormData): Prom
   } catch (error) {
     return { error: error instanceof Error ? error.message : "Could not record that decision." };
   }
-  revalidatePath("/app/register");
+  revalidatePath("/app/saved");
   revalidatePath(`/app/review/${runId}`);
   return go(`/app/review/${runId}?saved=${status}`);
+}
+
+export async function retryPassage(formData: FormData): Promise<void> {
+  const gate = await verifiedUser();
+  if (!gate.user) return go("/login");
+  const sourceId = String(formData.get("source_id") ?? "");
+  const paragraphId = String(formData.get("paragraph") ?? "");
+  if (!/^p\d+$/.test(paragraphId)) return go("/app");
+  const store = await getStore();
+  const source = await store.getSource(gate.user.id, sourceId);
+  if (!source) return go("/app");
+  let runId = "";
+  try {
+    runId = await runPanel({
+      userId: gate.user.id,
+      store,
+      source,
+      highlightedParagraphIds: [paragraphId],
+    });
+  } catch {
+    return go("/app");
+  }
+  revalidatePath("/app");
+  return go(`/app/review/${runId}`);
 }
 
 export async function saveDeclaredUse(_prev: FormState, formData: FormData): Promise<FormState> {

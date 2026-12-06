@@ -7,7 +7,7 @@ import type { FeedbackNote } from "@/lib/feedback";
 
 const LINKS = [
   { href: "/app", label: "Save a page" },
-  { href: "/app/register", label: "My saved conclusions" },
+  { href: "/app/saved", label: "My saved conclusions" },
   { href: "/app/chat", label: "Ask a question" },
   { href: "/app/uses", label: "What reviewers look for" },
   { href: "/help", label: "Help" },

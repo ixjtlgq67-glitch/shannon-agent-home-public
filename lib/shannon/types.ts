@@ -138,7 +138,7 @@ export const DEFAULT_USES: DeclaredUse[] = [
   },
   {
     use_id: "historian",
-    description: "How this sits against judgments this reader has already accepted.",
+    description: "How this sits against conclusions you already kept.",
     taste_profile: "",
     enabled: true,
     requires_history: true,

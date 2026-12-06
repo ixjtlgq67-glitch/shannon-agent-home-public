@@ -131,7 +131,7 @@ export function AskShannon({
                 <ul className="mt-3 grid gap-2">
                   {turn.citations.map((citation) => (
                     <li key={citation.id} className="rounded-xl bg-paper px-3 py-2 text-xs text-ink">
-                      <Link className="underline" href={`/app/register?q=${encodeURIComponent(citation.quote.slice(0, 80))}`}>
+                      <Link className="underline" href={`/app/saved?q=${encodeURIComponent(citation.quote.slice(0, 80))}`}>
                         {citation.judgment}
                       </Link>
                       <span className="mt-1 block font-quote text-sm">“{citation.quote}”</span>
