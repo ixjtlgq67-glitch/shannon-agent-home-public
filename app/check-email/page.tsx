@@ -22,7 +22,7 @@ export default async function CheckEmailPage({ searchParams }: { searchParams: P
       alternate={{ href: "/login", label: "I already confirmed" }}
     >
       <p className="mb-4 text-sm">
-        Can't find it? Check your spam or junk folder. School email like Columbia often filters it there.
+        Can&apos;t find it? Check your spam or junk folder. School email like Columbia often filters it there.
       </p>
       {params.sent === "again" ? (
         <p className="mb-4 text-sm" role="status">
