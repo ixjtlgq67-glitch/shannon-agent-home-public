@@ -1,5 +1,16 @@
 # Session handoffs
 
+## 2026-12-13 — Proposal primary key on a second run
+Task: stop `proposals_pkey` when a reader runs Get AI suggestions again and the model repeats `proposal_id`. State: fixed on `cursor/fix-proposal-pkey-8a64`. No migration. No live model call.
+
+Files: `lib/shannon/proposal-ids.ts`, `lib/shannon/pipeline.ts`, `lib/shannon/core.ts`, `lib/shannon/mock-agents.ts`, `lib/store/memory.ts`, `tests/proposal-ids.test.ts`, `tests/validator.test.ts`, `operations/DECISIONS.md`.
+
+Validation: `npm test` 67 passed. `tsc --noEmit` passed. `npm run lint` passed with existing warnings only. `npm run build` passed. `python3 -m shannon_home check` reported 20 agent definitions. `python3 -m shannon_home demo` completed. `python3 -m unittest discover -s tests -v` failed one pre-existing link check because `node_modules` is present (`node_modules/picomatch/README.md`); that check passes in CI, which does not install npm packages. No live model call.
+
+Unresolved: none for this bug. Existing rows are left as stored.
+
+Next owner: Guillermo Ravelo, Signal, for review. Schema owner is not required.
+
 ## 2026-12-06 — Confirmation code and matching passwords
 Task: password confirmation on sign-up, a 6-digit code beside the existing link, and a sign-up page that names an email which already has an account. State: branch `cursor/p4b-confirm-code-c13f`. No dashboard change was made. No service-role key. No live model call.
 

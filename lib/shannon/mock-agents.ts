@@ -8,6 +8,12 @@ function id(prefix: string): string {
   return `${prefix}_${randomBytes(6).toString("hex")}`;
 }
 
+/** Tests set SHANNON_TEST_PROPOSAL_IDS=reuse so every real proposal repeats one id. */
+function modelProposalId(): string {
+  if (process.env.SHANNON_TEST_PROPOSAL_IDS === "reuse") return "proposal-1";
+  return id("pr");
+}
+
 /** An exact substring of a frozen paragraph. */
 export function verbatimExcerpt(text: string, which: number): string {
   const clean = text.replace(/\s+/g, " ").trim();
@@ -73,7 +79,7 @@ export function mockRoleBatch(args: {
   };
   const targets = focused.length ? focused : [first, second];
   const proposals: Proposal[] = targets.map((paragraph, index) => ({
-    proposal_id: id("pr"),
+    proposal_id: modelProposalId(),
     user_id: args.source.user_id,
     source_id: args.source.source_id,
     source_version: args.source.source_version,
