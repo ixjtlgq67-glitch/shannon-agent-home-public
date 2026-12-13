@@ -27,6 +27,7 @@ import {
   type HistoryItem,
   type Proposal,
 } from "./types";
+import { assignStorageProposalIds } from "./proposal-ids";
 import { definition } from "./registry";
 import { DEMO_MODEL_ID, estimateCostUsd, priceVersionFor, reserveUsd } from "./pricing";
 import { MOCK_USAGE, mockConcepts, mockConductorPlan, mockRoleBatch, mockTriage } from "./mock-agents";
@@ -414,6 +415,7 @@ export async function runPanel(args: {
   const failures = outcomes.filter((outcome) => !outcome.ok).map((outcome) => ({ role_id: outcome.roleId, reason: outcome.reason || "failed" }));
 
   const kept: Proposal[] = [];
+  const storageIds = new Set<string>();
   const droppedAudit: Array<{ proposal_id: string; reason: string; role: string }> = [];
   for (const outcome of outcomes) {
     if (!outcome.ok || !outcome.batch) continue;
@@ -426,7 +428,9 @@ export async function runPanel(args: {
         promptVersion: outcome.promptVersion || "1.0.0",
         declaredUses: useId ? [useId] : [],
       });
-      kept.push(...parted.kept);
+      // Scope ids before the cross-batch check. A repeated model id must not discard
+      // the panel or collide with proposals_pkey on a later run.
+      kept.push(...assignStorageProposalIds(runId, parted.kept, storageIds));
       for (const drop of parted.dropped) droppedAudit.push({ ...drop, role: roleId });
     } catch (error) {
       const reason =
@@ -483,7 +487,7 @@ export async function runPanel(args: {
             declaredUses: [],
           });
           if (parted.kept.length) {
-            deduped.push(...parted.kept);
+            deduped.push(...assignStorageProposalIds(runId, parted.kept, storageIds));
             recovered = true;
           }
         } catch {

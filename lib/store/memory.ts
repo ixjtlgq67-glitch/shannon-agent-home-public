@@ -613,6 +613,14 @@ export class MemoryStore implements ProductStore {
 
   insertProposals(rows: ProposalRecord[]): Promise<void> {
     return this.transaction(() => {
+      const seen = new Set(this.db.proposals.map((row) => `${row.user_id}\0${row.proposal_id}`));
+      for (const row of rows) {
+        const key = `${row.user_id}\0${row.proposal_id}`;
+        if (seen.has(key)) {
+          throw new Error('duplicate key value violates unique constraint "proposals_pkey"');
+        }
+        seen.add(key);
+      }
       this.db.proposals.push(...rows);
     });
   }

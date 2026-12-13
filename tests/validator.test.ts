@@ -86,6 +86,30 @@ describe("quote validator", () => {
     expect(() => validateBatch(batch, broken, expected)).toThrow(/Duplicate paragraph locator/);
   });
 
+  it("keeps a valid sibling that repeats a proposal id", () => {
+    const raw = clone(batch);
+    raw.proposals.push({
+      ...raw.proposals[0],
+      judgment: "A second judgment can still be shown when the model repeats an id.",
+    });
+    const { kept, dropped } = dropMismatches(raw, source, expected);
+    expect(kept).toHaveLength(2);
+    expect(kept.every((proposal) => proposal.proposal_id === "demo-proposal-1")).toBe(true);
+    expect(dropped).toHaveLength(0);
+  });
+
+  it("does not let a bad quote with a reused id hide a later match", () => {
+    const raw = clone(batch);
+    raw.proposals.unshift({
+      ...raw.proposals[0],
+      quote: "This quotation was not in the frozen source.",
+    });
+    const { kept, dropped } = dropMismatches(raw, source, expected);
+    expect(kept.map((proposal) => proposal.quote)).toEqual([raw.proposals[1].quote]);
+    expect(dropped).toHaveLength(1);
+    expect(dropped[0].reason).toMatch(/Quote does not match/);
+  });
+
   it("drops a mismatched quotation and keeps its valid sibling", () => {
     const raw = clone(batch);
     raw.proposals.push({

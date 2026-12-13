@@ -173,7 +173,8 @@ export type DroppedProposal = { proposal_id: string; reason: string };
 /**
  * Product path: keep proposals whose quote and locator match the frozen
  * paragraph, and drop the rest. A bad sibling does not discard a good one.
- * At most two survivors per role.
+ * At most two survivors per role. A repeated proposal id is not a reason to
+ * drop a match: the pipeline assigns a unique storage id before insert.
  */
 export function dropMismatches(
   raw: unknown,
@@ -186,13 +187,7 @@ export function dropMismatches(
   if (new Set(ids).size !== ids.length) throw new Error("Duplicate paragraph locator");
   const kept: Proposal[] = [];
   const dropped: DroppedProposal[] = [];
-  const seen = new Set<string>();
   for (const proposal of batch.proposals) {
-    if (seen.has(proposal.proposal_id)) {
-      dropped.push({ proposal_id: proposal.proposal_id, reason: "Duplicate proposal ID" });
-      continue;
-    }
-    seen.add(proposal.proposal_id);
     const problem = proposalProblem(proposal, source, expected);
     if (problem) {
       dropped.push({ proposal_id: proposal.proposal_id, reason: problem });
